@@ -24,7 +24,14 @@ const budgetTypesStore = useBudgetTypesStore()
 const teamsStore = useTeamsStore()
 const settingsStore = useSettingsStore()
 
-if (authStore.isAuthenticated && !route.meta.public) {
+let booted = false
+
+// A share link visitor may hold an account token too; the app's data loads only once they reach an internal page.
+watch(() => route.meta.public, (isPublic) => {
+  if (booted || isPublic || !authStore.isAuthenticated) {
+    return
+  }
+  booted = true
   usersStore.login()
   customersStore.fetch()
   budgetsStore.fetch()
@@ -32,7 +39,7 @@ if (authStore.isAuthenticated && !route.meta.public) {
   teamsStore.fetch()
   usersStore.fetch()
   settingsStore.fetch()
-}
+}, { immediate: true })
 
 // The calendar only accepts a class per event, so every customer color gets one
 useHead({
