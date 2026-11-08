@@ -14,6 +14,8 @@ import { useBudgetTypesStore } from '~/stores/budgetTypes'
 import { useTeamsStore } from '~/stores/teams'
 import { useSettingsStore } from '~/stores/settings'
 
+const route = useRoute()
+
 const authStore = useAuthStore()
 const usersStore = useUsersStore()
 const customersStore = useCustomersStore()
@@ -22,7 +24,7 @@ const budgetTypesStore = useBudgetTypesStore()
 const teamsStore = useTeamsStore()
 const settingsStore = useSettingsStore()
 
-if (authStore.isAuthenticated) {
+if (authStore.isAuthenticated && !route.meta.public) {
   usersStore.login()
   customersStore.fetch()
   budgetsStore.fetch()
