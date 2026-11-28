@@ -67,7 +67,18 @@
 
         <div class="pb-8 text-page-title">
           <div class="flex justify-between items-center pb-4">
-            <div class="text-xl text-table-title leading-8">{{ $t('trackedDomains.title') }}</div>
+            <div class="flex items-center text-xl text-table-title leading-8">
+              {{ $t('trackedDomains.title') }}
+              <VDropdown :triggers="['hover', 'click']" :popper-triggers="['hover']" placement="right-start">
+                <InfoIcon class="ml-2 text-filter-text cursor-pointer" />
+                <template #popper>
+                  <div class="w-96 px-6 py-4 text-sm leading-5 text-label">
+                    <p>{{ $t('trackedDomains.usedByExtension') }}</p>
+                    <p class="pt-3">{{ $t('trackedDomains.usedForMeetings') }}</p>
+                  </div>
+                </template>
+              </VDropdown>
+            </div>
             <button
               v-if="usersStore.can('customers.update')"
               class="border border-input-border text-action-button py-2 px-10 rounded font-normal h-12"
@@ -76,9 +87,6 @@
               {{ $t('trackedDomains.add') }}
             </button>
           </div>
-          <p class="pb-4 text-sm text-label font-normal">
-            {{ $t('trackedDomains.intro') }}
-          </p>
           <vue-good-table :columns="trackedDomainColumns" :rows="trackedDomainRows">
             <template #table-row="props">
               <button
