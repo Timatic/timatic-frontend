@@ -4,8 +4,8 @@
     :date="date"
     :time-start="startTime"
     :time-end="endTime"
-    @closeModal="$emit('closeModal');"
-    @entrySaved="$emit('entrySaved',$event);$emit('closeModal')"
+    @close-modal="$emit('closeModal');"
+    @entry-saved="$emit('entrySaved',$event);$emit('closeModal')"
   />
 </template>
 

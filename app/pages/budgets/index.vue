@@ -102,8 +102,8 @@
         </div>
       </div>
     </div>
-    <export-modal v-if="openExportModal" @closeModal="openExportModal = false" />
-    <create-budget-modal v-if="openCreateBudgetModal" @closeModal="openCreateBudgetModal = false" />
+    <export-modal v-if="openExportModal" @close-modal="openExportModal = false" />
+    <create-budget-modal v-if="openCreateBudgetModal" @close-modal="openCreateBudgetModal = false" />
   </div>
 </template>
 

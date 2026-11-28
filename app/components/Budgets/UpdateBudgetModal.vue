@@ -1,5 +1,5 @@
 <template>
-  <base-modal :title=" $t('editBudget')" width="w-11/12" :api-error="error" @closeModal="closeModal" @submitModal="submit">
+  <base-modal :title=" $t('editBudget')" width="w-11/12" :api-error="error" @close-modal="closeModal" @submit-modal="submit">
     <template #content>
       <div class="w-full">
         <div class="flex justify-between border-b border-input-border">

@@ -4,8 +4,8 @@
     width="w-11/12"
     :show-footer="!isLocked"
     :api-error="error"
-    @submitModal="submit"
-    @closeModal="$emit('closeModal');"
+    @submit-modal="submit"
+    @close-modal="$emit('closeModal');"
   >
     <template #content>
       <div class="w-2/5 pr-4">
@@ -147,7 +147,7 @@
                 :customer="customerNotSelected ? null : parameters.customer"
                 :classes="errors.length > 0 ? 'is-invalid' : null"
                 :ticket-number="ticketNumber"
-                @customerFromTicket="setCustomerFromTicket"
+                @customer-from-ticket="setCustomerFromTicket"
               />
             </VeeField>
           </div>

@@ -10,13 +10,13 @@
     <vue-select
       :model-value="period"
       :options="options"
-      @update:model-value="onSelectChange"
       :redus="value => value.label"
       :clearable="false"
       :select-on-tab="true"
       label="label"
       class="text-center w-64"
       :max-height="'42px'"
+      @update:model-value="onSelectChange"
     />
     <div
       class="h-12 border border-input-border w-12 rounded  flex content-center ml-2"

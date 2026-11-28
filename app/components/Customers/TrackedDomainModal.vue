@@ -3,8 +3,8 @@
     :title="$t('trackedDomains.add')"
     width="w-1/2"
     :api-error="error"
-    @closeModal="$emit('closeModal')"
-    @submitModal="submit"
+    @close-modal="$emit('closeModal')"
+    @submit-modal="submit"
   >
     <template #content>
       <div class="w-full">

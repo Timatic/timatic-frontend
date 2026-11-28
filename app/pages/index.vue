@@ -92,24 +92,24 @@
       :date="displayDate"
       :start="calendarEvent ? calendarEvent.start : null"
       :end="calendarEvent ? calendarEvent.end : null"
-      @entrySaved="onEntrySaved($event);"
-      @closeModal="showModal.create=false"
+      @entry-saved="onEntrySaved($event);"
+      @close-modal="showModal.create=false"
     />
     <suggestion-entry-modal
       v-if="showModal.suggestion"
       :suggestion="selectedSuggestion"
-      @entrySaved="onEntrySaved($event)"
-      @closeModal="showModal.suggestion=false"
+      @entry-saved="onEntrySaved($event)"
+      @close-modal="showModal.suggestion=false"
     />
     <update-entry-modal
       v-if="showModal.update"
       :entry="selectedEntry"
-      @closeModal="showModal.update=false"
+      @close-modal="showModal.update=false"
     />
     <integrations-modal
       v-if="showModal.integrations"
       :integrations="integrations"
-      @closeModal="showModal.integrations=false"
+      @close-modal="showModal.integrations=false"
     />
   </div>
 </template>

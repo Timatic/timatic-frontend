@@ -38,7 +38,7 @@
             </vue-good-table>
             <CustomerModal
               v-if="showCreateModal"
-              @closeModal="showCreateModal = false"
+              @close-modal="showCreateModal = false"
               @saved="onCreated"
             />
           </div>

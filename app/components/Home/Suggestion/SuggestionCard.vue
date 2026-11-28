@@ -97,7 +97,7 @@
     <stack-modal
       v-if="showStackModal && !isInsideModal"
       :suggestion="suggestion"
-      @closeModal="showStackModal=false"
+      @close-modal="showStackModal=false"
     />
   </div>
 </template>

@@ -1,5 +1,5 @@
 <template>
-  <base-modal :title="$t('sources')" width="w-11/12" :show-footer="false" @closeModal="$emit('closeModal')">
+  <base-modal :title="$t('sources')" width="w-11/12" :show-footer="false" @close-modal="$emit('closeModal')">
     <template #content>
       <div class="w-full">
         <div v-for="integration in integrations" :key="integration.id" class="border-b border-input-border last:border-b-0">

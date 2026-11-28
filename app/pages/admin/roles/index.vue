@@ -24,8 +24,8 @@
       :title="$t('admin.roles.create')"
       width="w-1/2"
       :api-error="error"
-      @closeModal="showCreateModal = false"
-      @submitModal="createRole"
+      @close-modal="showCreateModal = false"
+      @submit-modal="createRole"
     >
       <template #content>
         <div class="w-full mb-4">

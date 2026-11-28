@@ -14,8 +14,8 @@
     :activities="stackedActivities"
     :minutes-spent="suggestion.minutesSpent"
     :time-blocks="timeBlocks"
-    @closeModal="$emit('closeModal');"
-    @entrySaved="onSubmit"
+    @close-modal="$emit('closeModal');"
+    @entry-saved="onSubmit"
   />
 </template>
 

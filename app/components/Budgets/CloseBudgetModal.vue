@@ -1,5 +1,5 @@
 <template>
-  <base-modal :title=" $t('closeBudget')" width="w-1/3" @closeModal="closeModal" @submitModal="submit">
+  <base-modal :title=" $t('closeBudget')" width="w-1/3" @close-modal="closeModal" @submit-modal="submit">
     <template #content>
       <div v-if="warnings" class="w-full">
         <p

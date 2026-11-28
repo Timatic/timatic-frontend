@@ -100,10 +100,10 @@
       v-if="showEntryModal"
       :entry="selectedEntry"
       :long-title="true"
-      @closeModal="showEntryModal=false"
-      @entrySaved="setPeriod(month)"
+      @close-modal="showEntryModal=false"
+      @entry-saved="setPeriod(month)"
     />
-    <hours-export-modal v-if="showExportModal" @closeModal="showExportModal = false" />
+    <hours-export-modal v-if="showExportModal" @close-modal="showExportModal = false" />
   </div>
 </template>
 

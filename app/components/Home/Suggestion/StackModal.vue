@@ -12,7 +12,7 @@
       <suggestion-card
         :suggestion="suggestion"
         :is-inside-modal="true"
-        @closeModal="$emit('closeModal', true)"
+        @close-modal="$emit('closeModal', true)"
       />
       <activity
         v-for="activity in activities"
