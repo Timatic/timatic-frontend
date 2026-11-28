@@ -186,6 +186,7 @@ export default {
   },
   trackedDomains: {
     title: 'Tracked domains',
+    intro: 'These domains are used in two ways. The browser extension proposes them to users, who then log the time they spend on such a website for this customer. And a meeting from the Google Calendar or Google Meet is proposed for this customer when its attendees have an email address at one of these domains: only a domain without a path counts, and only the exact domain, so acme.com covers jan@acme.com.',
     add: 'Add domain',
     domain: 'Domain',
     domainHelp: 'Paste a url if you like: the path is taken from it. Subdomains are covered too, so acme.com also tracks app.acme.com.',

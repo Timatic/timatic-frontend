@@ -76,6 +76,9 @@
               {{ $t('trackedDomains.add') }}
             </button>
           </div>
+          <p class="pb-4 text-sm text-label font-normal">
+            {{ $t('trackedDomains.intro') }}
+          </p>
           <vue-good-table :columns="trackedDomainColumns" :rows="trackedDomainRows">
             <template #table-row="props">
               <button
