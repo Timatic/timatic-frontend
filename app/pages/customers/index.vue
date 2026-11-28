@@ -71,7 +71,7 @@ const columns = [
   }
 ]
 
-watch(() => customersStore.collection, (newVal) => {
+watch(() => customersStore.collection, () => {
   const externalId = router.currentRoute.value.query.externalId
   if (externalId) {
     const customer = customersStore.getByExternalId(externalId)

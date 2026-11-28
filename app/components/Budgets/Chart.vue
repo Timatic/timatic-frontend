@@ -5,7 +5,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import Chart from 'chart.js/auto'
 import collect from 'collect.js'
 import 'chartjs-adapter-moment'

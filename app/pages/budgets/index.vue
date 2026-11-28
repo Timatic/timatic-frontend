@@ -289,7 +289,7 @@ function updateState (stateChange) {
   delete newState.updating
   for (const propName in newState.filters) {
     if (newState.filters[propName] === null || newState.filters[propName] === '') {
-      delete newState.filters[propName]
+      Reflect.deleteProperty(newState.filters, propName)
     }
   }
 

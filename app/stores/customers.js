@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, shallowRef, computed } from 'vue'
+import { shallowRef, computed } from 'vue'
 import collect from 'collect.js'
 import { getTimaticApi } from '~/utils/timaticApi'
 
