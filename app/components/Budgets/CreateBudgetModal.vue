@@ -3,8 +3,8 @@
     :title=" $t('createBudget')"
     width="w-11/12"
     :api-error="error"
-    @closeModal="closeModal"
-    @submitModal="submit"
+    @close-modal="closeModal"
+    @submit-modal="submit"
   >
     <template #content>
       <div class="w-1/3">

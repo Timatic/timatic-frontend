@@ -80,7 +80,6 @@ const props = defineProps({
   }
 })
 
-const rootEl = ref(null)
 const messages = ref(collect())
 const loading = ref(true)
 const error = ref(false)

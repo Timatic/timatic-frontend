@@ -4,8 +4,8 @@
     width="w-11/12"
     :show-footer="!isLocked"
     :api-error="error"
-    @submitModal="submit"
-    @closeModal="$emit('closeModal');"
+    @submit-modal="submit"
+    @close-modal="$emit('closeModal');"
   >
     <template #content>
       <div class="w-2/5 pr-4">
@@ -14,7 +14,7 @@
             {{ $t('date') }}
           </div>
           <div class="leading-5 font-roboto">
-            <VeeField v-slot="{field, errors}" name="date" rules="required" :model-value="parameters.date">
+            <VeeField v-slot="{ errors }" name="date" rules="required" :model-value="parameters.date">
               <date-picker
                 id="date"
                 v-model:value="parameters.date"
@@ -66,7 +66,7 @@
           </div>
           <div v-show="!activities" class="flex items-center">
             <div>
-              <VeeField v-slot="{field, errors}" name="startTime" rules="required" :model-value="parameters.timeStart">
+              <VeeField v-slot="{ errors }" name="startTime" rules="required" :model-value="parameters.timeStart">
                 <vue-timepicker
                   v-model="parameters.timeStart"
                   :minute-interval="15"
@@ -82,7 +82,7 @@
             <div class="px-2 text-center">
               -
             </div>
-            <VeeField v-slot="{field, errors}" name="endTime" rules="required" :model-value="parameters.timeEnd">
+            <VeeField v-slot="{ errors }" name="endTime" rules="required" :model-value="parameters.timeEnd">
               <div>
                 <vue-timepicker
                   v-model="parameters.timeEnd"
@@ -99,7 +99,7 @@
             <div class="px-2 text-center">
               =
             </div>
-            <VeeField v-slot="{field, errors}" ref="durationValidator" name="duration" rules="required|duration" :model-value="duration">
+            <VeeField v-slot="{ errors }" ref="durationValidator" name="duration" rules="required|duration" :model-value="duration">
               <div>
                 <input
                   v-model.lazy.trim="duration"
@@ -123,7 +123,7 @@
             {{ $t('customer') }}
           </div>
           <div class="leading-5 font-roboto">
-            <VeeField v-slot="{field, errors}" name="customer" rules="required" :model-value="parameters.customer">
+            <VeeField v-slot="{ errors }" name="customer" rules="required" :model-value="parameters.customer">
               <customer-select v-model="parameters.customer" :classes="errors.length > 0 ? 'is-invalid' : null" />
             </VeeField>
           </div>
@@ -141,13 +141,13 @@
             </div>
           </div>
           <div class="leading-5 font-roboto">
-            <VeeField v-slot="{field, errors}" name="ticket" :rules="ticketIsOptional ? '' : 'required'" :model-value="parameters.ticket">
+            <VeeField v-slot="{ errors }" name="ticket" :rules="ticketIsOptional ? '' : 'required'" :model-value="parameters.ticket">
               <ticket-select
                 v-model="parameters.ticket"
                 :customer="customerNotSelected ? null : parameters.customer"
                 :classes="errors.length > 0 ? 'is-invalid' : null"
                 :ticket-number="ticketNumber"
-                @customerFromTicket="setCustomerFromTicket"
+                @customer-from-ticket="setCustomerFromTicket"
               />
             </VeeField>
           </div>
@@ -189,7 +189,7 @@
               </div>
               <div class="w-7-8">
                 <VeeField
-                  v-slot="{field, errors}"
+                  v-slot="{ errors }"
                   name="budget"
                   :rules="parameters.settlement === 'paid' ? 'required':''"
                   :model-value="parameters.budget"
@@ -234,7 +234,7 @@
           </div>
         </div>
         <div class="description">
-          <VeeField v-slot="{ field, errors }" name="description" rules="required" :model-value="parameters.description">
+          <VeeField v-slot="{ errors }" name="description" rules="required" :model-value="parameters.description">
             <textarea
               id="description"
               v-model="parameters.description"
@@ -270,7 +270,7 @@
           </label>
           <template v-if="editOvertime">
             <VeeField
-              v-slot="{field, errors}"
+              v-slot="{ errors }"
               name="startCustomOvertime"
               rules="required|after:@startTime|before:@endCustomOvertime"
               :model-value="parameters.customOvertimeHours.start"
@@ -289,7 +289,7 @@
             </VeeField>
             <span class="px-3">-</span>
             <VeeField
-              v-slot="{field, errors}"
+              v-slot="{ errors }"
               name="endCustomOvertime"
               rules="required|before:@endTime|after:@startCustomOvertime"
               :model-value="parameters.customOvertimeHours.end"
@@ -359,7 +359,6 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import moment from 'moment'
 import { defineRule } from 'vee-validate'
-import { useI18n } from 'vue-i18n'
 import VueTimepicker from 'vue3-timepicker'
 import DatePicker from 'vue-datepicker-next'
 import TicketSelect from '../FormElements/TicketSelect.vue'

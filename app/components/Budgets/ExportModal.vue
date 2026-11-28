@@ -1,5 +1,5 @@
 <template>
-  <base-modal :title=" $t('export')" width="w-11/12" @closeModal="closeModal" @submitModal="submit">
+  <base-modal :title=" $t('export')" width="w-11/12" @close-modal="closeModal" @submit-modal="submit">
     <template #content>
       <div class="w-1/2">
         <div class="leading-5 font-normal">

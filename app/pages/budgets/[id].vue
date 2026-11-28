@@ -50,7 +50,7 @@
             :active-period="activePeriod"
             :periods="periods"
             :frequency="budget.renewalFrequency"
-            @pickedPeriod="changeActivePeriod"
+            @picked-period="changeActivePeriod"
           />
         </template>
 
@@ -289,29 +289,29 @@
       :date-min="activePeriod.startDate"
       :customer="customer"
       :budget="budget"
-      @closeModal="openCustomEntryModal = false"
-      @entrySaved="loadPeriods"
+      @close-modal="openCustomEntryModal = false"
+      @entry-saved="loadPeriods"
     />
     <close-budget-modal
       v-if="closeBudgetModal"
       :budget="budget"
       :periods="periods"
-      @closeModal="closeBudgetModal = false"
-      @budgetClosed="showCloseBudgetMessage = true"
+      @close-modal="closeBudgetModal = false"
+      @budget-closed="showCloseBudgetMessage = true"
     />
     <update-budget-modal
       v-if="editBudgetModal"
       :title="$t('editBudget')"
       :budget="budget"
       :periods="periods"
-      @closeModal="editBudgetModal = false"
+      @close-modal="editBudgetModal = false"
     />
     <update-entry-modal
       v-if="editEntryModal"
       :entry="selectedEntry"
       :long-title="true"
-      @closeModal="editEntryModal=false"
-      @entrySaved="loadEntries"
+      @close-modal="editEntryModal=false"
+      @entry-saved="loadEntries"
     />
   </div>
 </template>

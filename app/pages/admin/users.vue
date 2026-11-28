@@ -26,7 +26,7 @@
       :user="selectedUser"
       :roles="roles"
       :teams="teamsStore.collection.sortBy('name').all()"
-      @closeModal="selectedUser = null"
+      @close-modal="selectedUser = null"
       @saved="onSaved"
     />
   </AdminPage>

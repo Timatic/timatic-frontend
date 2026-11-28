@@ -17,8 +17,8 @@
       :entry-id="entry.id"
       :user-id="entry.userId"
       :show-date-input="true"
-      @closeModal="$emit('closeModal');"
-      @entrySaved="$emit('entrySaved', $event);$emit('closeModal')"
+      @close-modal="$emit('closeModal');"
+      @entry-saved="$emit('entrySaved', $event);$emit('closeModal')"
     >
       <template #footer-left>
         <div

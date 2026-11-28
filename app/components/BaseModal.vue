@@ -61,8 +61,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
-import { useSlots } from 'vue'
+import { ref, computed, watch, onMounted, useSlots } from 'vue'
 import CloseIcon from '~/assets/svg/close.svg'
 
 const props = defineProps({

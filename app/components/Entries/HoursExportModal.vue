@@ -1,5 +1,5 @@
 <template>
-  <base-modal :title="$t('hoursExport')" width="w-11/12" :api-error="error" @closeModal="closeModal" @submitModal="submit">
+  <base-modal :title="$t('hoursExport')" width="w-11/12" :api-error="error" @close-modal="closeModal" @submit-modal="submit">
     <template #content>
       <div class="w-full">
         <h3 class="font-medium text-lg mb-2">

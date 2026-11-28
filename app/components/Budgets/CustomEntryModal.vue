@@ -1,5 +1,5 @@
 <template>
-  <base-modal :title=" $t('createCustomEntry')" width="w-11/12" :api-error="error" @submitModal="submit" @closeModal="closeModal">
+  <base-modal :title=" $t('createCustomEntry')" width="w-11/12" :api-error="error" @submit-modal="submit" @close-modal="closeModal">
     <template #content>
       <div class="w-2/5 pr-4">
         <div>

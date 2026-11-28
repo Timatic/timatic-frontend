@@ -102,8 +102,8 @@
         </div>
       </div>
     </div>
-    <export-modal v-if="openExportModal" @closeModal="openExportModal = false" />
-    <create-budget-modal v-if="openCreateBudgetModal" @closeModal="openCreateBudgetModal = false" />
+    <export-modal v-if="openExportModal" @close-modal="openExportModal = false" />
+    <create-budget-modal v-if="openCreateBudgetModal" @close-modal="openCreateBudgetModal = false" />
   </div>
 </template>
 
@@ -287,11 +287,9 @@ function updateState (stateChange) {
 
   const newState = { ...tableState.value, ...stateChange }
   delete newState.updating
-  for (const propName in newState.filters) {
-    if (newState.filters[propName] === null || newState.filters[propName] === '') {
-      delete newState.filters[propName]
-    }
-  }
+  newState.filters = Object.fromEntries(
+    Object.entries(newState.filters).filter(([, value]) => value !== null && value !== '')
+  )
 
   const hash = btoa(JSON.stringify(newState))
   if (decodeURIComponent(route.hash.substr(1)) !== hash) {

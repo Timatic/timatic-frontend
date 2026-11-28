@@ -105,13 +105,13 @@
     <CustomerModal
       v-if="showModal.customer"
       :customer="customer"
-      @closeModal="showModal.customer = false"
+      @close-modal="showModal.customer = false"
       @saved="showModal.customer = false"
     />
     <TrackedDomainModal
       v-if="showModal.trackedDomain"
       :customer-id="route.params.id"
-      @closeModal="showModal.trackedDomain = false"
+      @close-modal="showModal.trackedDomain = false"
       @saved="onTrackedDomainSaved"
     />
   </div>
