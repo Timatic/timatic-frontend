@@ -142,8 +142,7 @@ const showAccountManagerBudgets = ref(false)
 const openExportModal = ref(false)
 const openCreateBudgetModal = ref(false)
 const tableState = ref({ ...defaultTableState, updating: true })
-// What the url holds right now. tableState only feeds the table its starting point: writing every
-// change back into it would make the table apply that change a second time.
+// Kept apart from tableState, which only gives the table its starting props.
 let stateInUrl = {}
 const searchOnChangeNo = ref(false)
 
