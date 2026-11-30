@@ -392,7 +392,7 @@ const rows = computed(() => {
     const total = collect(group).pluck('minutesSpent').sum()
     return {
       mode: 'span',
-      label: group[0].ticketNumber + ' - ' + group[0].ticketTitle,
+      label: group[0].ticketNumber ? group[0].ticketNumber + ' - ' + group[0].ticketTitle : t('noTicket'),
       minutesSpent: total,
       html: false,
       children: group

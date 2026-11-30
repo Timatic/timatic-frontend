@@ -137,6 +137,7 @@ export default {
   customEntryExplainer: 'Positive hours will add work, negative hours will give back some hours',
   deleteEntryConfirm: 'Are you sure you want to delete this entry?',
   editEntry: 'Edit entry',
+  noTicket: 'No ticket',
   noTicketsFoundForCustomer: 'No tickets were found for this customer',
   selectCustomerOrTypeTicketNumber: 'select a customer or paste the ticket number',
   emergencyShift: 'Emergency shift',
