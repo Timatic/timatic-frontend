@@ -352,7 +352,7 @@ const editBudgetModal = ref(false)
 const editEntryModal = ref(false)
 const periods = ref(collect())
 const activePeriod = ref({})
-const groupEnabled = ref(false)
+const groupEnabled = ref(true)
 const entries = ref(null)
 const selectedEntry = ref(null)
 
