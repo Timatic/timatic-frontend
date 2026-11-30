@@ -225,7 +225,7 @@
               enabled: true,
               initialSortBy: {field: 'date', type: 'desc'}
             }"
-            :style-class="'vgt-table' + (groupEnabled?'grouped':'')"
+            :style-class="'vgt-table' + (groupEnabled ? ' grouped' : '')"
             @row-click="onEventClick"
           >
             <template #table-header-row="props">
@@ -352,7 +352,7 @@ const editBudgetModal = ref(false)
 const editEntryModal = ref(false)
 const periods = ref(collect())
 const activePeriod = ref({})
-const groupEnabled = ref(false)
+const groupEnabled = ref(true)
 const entries = ref(null)
 const selectedEntry = ref(null)
 
@@ -392,7 +392,7 @@ const rows = computed(() => {
     const total = collect(group).pluck('minutesSpent').sum()
     return {
       mode: 'span',
-      label: group[0].ticketNumber + ' - ' + group[0].ticketTitle,
+      label: group[0].ticketNumber ? group[0].ticketNumber + ' - ' + group[0].ticketTitle : t('noTicket'),
       minutesSpent: total,
       html: false,
       children: group
