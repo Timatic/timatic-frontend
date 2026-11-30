@@ -225,7 +225,7 @@
               enabled: true,
               initialSortBy: {field: 'date', type: 'desc'}
             }"
-            :style-class="'vgt-table' + (groupEnabled?'grouped':'')"
+            :style-class="'vgt-table' + (groupEnabled ? ' grouped' : '')"
             @row-click="onEventClick"
           >
             <template #table-header-row="props">
