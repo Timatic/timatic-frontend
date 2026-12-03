@@ -318,7 +318,7 @@
     <share-budget-modal
       v-if="shareBudgetModal"
       :budget="budget"
-      @closeModal="shareBudgetModal = false"
+      @close-modal="shareBudgetModal = false"
     />
     <update-entry-modal
       v-if="editEntryModal"
@@ -336,12 +336,11 @@ import collect from 'collect.js'
 import moment from 'moment'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useBudgetsStore } from '~/stores/budgets'
+import { useBudgetsStore, parseJsonApiDataToBudgets } from '~/stores/budgets'
 import { useCustomersStore } from '~/stores/customers'
 import { useBudgetTypesStore } from '~/stores/budgetTypes'
 import { useUsersStore } from '~/stores/users'
 import { parseDataToEntries } from '~/stores/entries'
-import { parseJsonApiDataToBudgets } from '~/stores/budgets'
 import { getTimaticApi } from '~/utils/timaticApi'
 import BarChartIcon from '~/assets/svg/bar-chart.svg'
 import ContactIcon from '~/assets/svg/contact.svg'
@@ -349,7 +348,7 @@ import InfoIcon from '~/assets/svg/info.svg'
 import LinkIcon from '~/assets/svg/external-link.svg'
 import { timeFormat, currency } from '~/utils/filters'
 
-const props = defineProps({
+defineProps({
   isPublic: {
     type: Boolean,
     default: false

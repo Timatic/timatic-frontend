@@ -4,8 +4,8 @@
     width="w-1/3"
     :api-error="apiError"
     :cancel-label="url ? $t('shareLink.close') : null"
-    @closeModal="closeModal"
-    @submitModal="createLink"
+    @close-modal="closeModal"
+    @submit-modal="createLink"
   >
     <template #content>
       <div v-if="url" class="w-full">
