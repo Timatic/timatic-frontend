@@ -60,7 +60,20 @@
               </button>
             </div>
           </div>
-          <div class="pt-4 h-81">
+          <div class="flex justify-end gap-4 pt-4 text-sm">
+            <button
+              v-for="view in ['list', 'calendar']"
+              :key="view"
+              :class="entriesView === view ? 'font-bold text-page-title' : 'text-label'"
+              @click="entriesView = view"
+            >
+              {{ $t(view + 'View') }}
+            </button>
+          </div>
+          <div v-if="entriesView === 'list'" class="pt-2 pl-65 h-81 overflow-auto">
+            <entry-blocks :entries="entriesForDisplayDate" @open="showUpdateEntryModal" />
+          </div>
+          <div v-else class="pt-2 h-81">
             <div id="calendar-container" class="h-full">
               <!-- vue-cal only loads its drag module on mount, so remount when the lock flips -->
               <vue-cal
@@ -151,6 +164,11 @@ const calendarEvent = ref(null)
 const integrations = ref([])
 
 const displayDate = ref(moment().startOf('day'))
+const entriesView = ref(localStorage.getItem('entriesView') || 'list')
+watch(entriesView, (view) => {
+  localStorage.setItem('entriesView', view)
+  scrollCalendarToWorkday()
+})
 
 // Initialise from query param (replaces created())
 if (route.query.date) {
@@ -205,6 +223,7 @@ const displayDateIsLocked = computed(() =>
 const calendarKey = computed(() => `${reload.value}-${displayDateIsLocked.value}`)
 
 watch(calendarKey, () => {
+  if (!calendarScrollElement()) { return }
   const scrollTop = calendarScrollElement().scrollTop
   nextTick(() => { calendarScrollElement().scrollTop = scrollTop })
 })
@@ -225,11 +244,17 @@ onMounted(() => {
     console.error('Error loading integrations:', err)
   })
 
-  nextTick(() => { calendarScrollElement().scrollTop = 8 * 2 * 50 })
+  scrollCalendarToWorkday()
 })
 
 function calendarScrollElement () {
   return rootEl.value.querySelector('#calendar-container .vuecal__body > div > div')
+}
+
+function scrollCalendarToWorkday () {
+  nextTick(() => {
+    if (calendarScrollElement()) { calendarScrollElement().scrollTop = 8 * 2 * 50 }
+  })
 }
 
 function onCalendarEventCreate (event, deleteFunction) {
@@ -277,7 +302,7 @@ function onEntrySaved (entry) {
   const [hour, minutes] = entry.timeStart.split(':')
   const nthChild = hour * 2 + (minutes > 30 ? 1 : 0)
   rootEl.value.querySelector(`.vuecal__time-cell:nth-child(${nthChild || 1})`)
-    .scrollIntoView({ behavior: 'smooth', block: 'center' })
+    ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
   datepicker.value.loadProgressAndSuggestions()
 }

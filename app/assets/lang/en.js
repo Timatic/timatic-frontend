@@ -42,6 +42,8 @@ export default {
   addActivity: 'Add activity',
   entryTimesNotSaved: 'The new time of this entry could not be saved',
   timesheets: 'Timesheets',
+  listView: 'List',
+  calendarView: 'Calendar',
   ticket: 'Ticket',
   meeting: 'Meeting',
   phone: 'Phone call',
