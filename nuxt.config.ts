@@ -66,7 +66,8 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      isLockedAfterDays: 10
+      isLockedAfterDays: 10,
+      descriptionIsOptionalWithTicket: false
     }
   },
 

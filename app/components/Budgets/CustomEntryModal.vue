@@ -70,7 +70,7 @@
       <div class="w-3/5 pl-6">
         <div class="">
           <label for="description" class="text-sm pb-1">{{ $t('description') }}</label>
-          <VeeField v-slot="{errors}" name="description" rules="required" :model-value="parameters.description">
+          <VeeField v-slot="{errors}" name="description" :rules="descriptionIsOptional ? '' : 'required'" :model-value="parameters.description">
             <textarea
               id="description"
               v-model="parameters.description"
@@ -95,6 +95,7 @@ import TicketSelect from '../FormElements/TicketSelect.vue'
 import InfoIcon from '~/assets/svg/info-outline.svg'
 import { useEntriesStore } from '~/stores/entries'
 import { useUsersStore } from '~/stores/users'
+import { useRuntimeConfig } from '#app'
 
 const props = defineProps({
   dateMin: { type: Object, required: true },
@@ -118,6 +119,8 @@ const parameters = ref({
 const error = ref(null)
 
 const userFullName = computed(() => usersStore.getCurrentUser.givenName + ' ' + usersStore.getCurrentUser.familyName)
+const config = useRuntimeConfig()
+const descriptionIsOptional = computed(() => config.public.descriptionIsOptionalWithTicket && !!parameters.value.ticket)
 const canCreateEntriesForOthers = computed(() => usersStore.canCreateEntriesForOthers)
 
 onMounted(() => {

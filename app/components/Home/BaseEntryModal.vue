@@ -234,7 +234,7 @@
           </div>
         </div>
         <div class="description">
-          <VeeField v-slot="{ errors }" name="description" rules="required" :model-value="parameters.description">
+          <VeeField v-slot="{ errors }" name="description" :rules="descriptionIsOptional ? '' : 'required'" :model-value="parameters.description">
             <textarea
               id="description"
               v-model="parameters.description"
@@ -374,6 +374,7 @@ import { useBudgetTypesStore } from '~/stores/budgetTypes'
 import { useBudgetsStore } from '~/stores/budgets'
 import { useUsersStore } from '~/stores/users'
 import { useCustomersStore } from '~/stores/customers'
+import { useRuntimeConfig } from '#app'
 
 defineRule('duration', (value) => {
   const duration = moment.duration(value)
@@ -484,6 +485,9 @@ const ticketIsOptional = computed(() => {
   }
   return customerIsOwnOrganisation.value || settlementIsInternal.value
 })
+
+const config = useRuntimeConfig()
+const descriptionIsOptional = computed(() => config.public.descriptionIsOptionalWithTicket && !!parameters.value.ticket)
 
 const descriptionPlaceholder = computed(() => {
   if (!customerIsOwnOrganisation.value) {

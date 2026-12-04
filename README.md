@@ -25,6 +25,12 @@ $ docker-compose up
 
 open http://localhost:8080/
 
+## Build settings
+
+Set these environment variables when running `npm run build`/`nuxt generate`; they are baked into the static build.
+
+- `NUXT_PUBLIC_DESCRIPTION_IS_OPTIONAL_WITH_TICKET=true`: an entry with a ticket needs no description.
+
 ## License
 
 Copyright (c) 2025 Timatic.
