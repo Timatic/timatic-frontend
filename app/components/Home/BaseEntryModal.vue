@@ -514,7 +514,7 @@ watch(() => parameters.value.customer, () => {
 
 // The initial ticket of a saved entry or suggestion keeps its own settlement
 watch(() => parameters.value.ticket, (ticket) => {
-  if (!ticket?.budgetId || ticket.key === props.ticketNumber || customerNotSelected.value) return
+  if (!ticket?.budgetId || ticket.number === props.ticketNumber || customerNotSelected.value) return
 
   const mappedBudget = budgetsStore.getActiveBudgetsFromCustomer(parameters.value.customer.id).firstWhere('id', String(ticket.budgetId))
   if (mappedBudget) {
