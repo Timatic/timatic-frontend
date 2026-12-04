@@ -140,6 +140,7 @@ function fetchTickets (search = null, loading = null) {
           createdAt: moment(ticket.attributes.createdAt).format('DD-MM-YYYY'),
           title: ticket.attributes.title,
           key: ticket.attributes.key,
+          number: ticket.attributes.key,
           label: ticket.attributes.key + ' ' + ticket.attributes.title,
           type: 'ticket',
           url: ticket.attributes.url,
