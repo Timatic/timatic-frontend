@@ -142,7 +142,8 @@ function fetchTickets (search = null, loading = null) {
           key: ticket.attributes.key,
           label: ticket.attributes.key + ' ' + ticket.attributes.title,
           type: 'ticket',
-          url: ticket.attributes.url
+          url: ticket.attributes.url,
+          budgetId: ticket.attributes.budgetId
         }))
       tickets.value = tickets.value.merge(newTickets.all())
 

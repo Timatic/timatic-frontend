@@ -18,7 +18,7 @@
     >
       <template #option="option">
         <span>{{ option.budgetType.title }}</span>
-        <span v-if="option.budgetType.title !== option.title">- {{ option.title }}</span>
+        <span v-if="option.budgetType.title !== option.title"> - {{ option.title }}</span>
       </template>
     </vue-select>
     <WarningIcon

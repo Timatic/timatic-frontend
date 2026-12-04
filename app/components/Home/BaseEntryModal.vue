@@ -371,6 +371,7 @@ import InfoIcon from '~/assets/svg/info.svg'
 import CloseIcon from '~/assets/svg/close.svg'
 import { useEntriesStore } from '~/stores/entries'
 import { useBudgetTypesStore } from '~/stores/budgetTypes'
+import { useBudgetsStore } from '~/stores/budgets'
 import { useUsersStore } from '~/stores/users'
 import { useCustomersStore } from '~/stores/customers'
 
@@ -418,6 +419,7 @@ const emit = defineEmits(['closeModal', 'entrySaved'])
 
 const entriesStore = useEntriesStore()
 const budgetTypesStore = useBudgetTypesStore()
+const budgetsStore = useBudgetsStore()
 const usersStore = useUsersStore()
 const customersStore = useCustomersStore()
 
@@ -507,6 +509,17 @@ watch(duration, (newValue) => {
 watch(() => parameters.value.customer, () => {
   if (customerIsOwnOrganisation.value) {
     parameters.value.settlement = 'internal'
+  }
+})
+
+// The initial ticket of a saved entry or suggestion keeps its own settlement
+watch(() => parameters.value.ticket, (ticket) => {
+  if (!ticket?.budgetId || ticket.key === props.ticketNumber || customerNotSelected.value) return
+
+  const mappedBudget = budgetsStore.getActiveBudgetsFromCustomer(parameters.value.customer.id).firstWhere('id', String(ticket.budgetId))
+  if (mappedBudget) {
+    parameters.value.settlement = 'paid'
+    parameters.value.budget = mappedBudget
   }
 })
 
