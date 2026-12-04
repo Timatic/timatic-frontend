@@ -27,14 +27,21 @@
           <div class="flex justify-between messages-center text-page-title relative">
             <div class="absolute" style="top: -62px" :class="{ 'in-past': message.inPast }" />
             <div class="w-1/12">
-              <div class="text-center initials text-sm text-label bg-avatar w-8 h-8 rounded-full">
+              <div
+                class="text-center initials text-sm w-8 h-8 rounded-full"
+                :class="message.isOwn ? 'bg-action-button text-white' : 'bg-avatar text-label'"
+              >
                 {{ initials(message.name) }}
               </div>
             </div>
             <div class="w-2/3 font-medium">
               {{ message.name }}
+              <span v-if="message.isOwn" class="text-sm font-normal text-filter-text">({{ $t('you') }})</span>
             </div>
-            <div class="w-1/6 text-sm text-filter-text text-right">
+            <div class="w-1/6 text-sm text-filter-text text-right flex items-center justify-end gap-1">
+              <span v-if="kindIcons[message.kind]" :title="$t('timelineKinds.' + message.kind)">
+                <component :is="kindIcons[message.kind]" />
+              </span>
               {{ message.createdAt.format('HH:mm') }}
             </div>
           </div>
@@ -66,6 +73,17 @@ import collect from 'collect.js'
 import moment from 'moment'
 import { getTimaticApi } from '~/utils/timaticApi'
 import { initials } from '~/utils/filters'
+import CommentIcon from '~/assets/svg/comment.svg'
+import CommitIcon from '~/assets/svg/commit.svg'
+import PullRequestIcon from '~/assets/svg/pull-request.svg'
+import StatusChangeIcon from '~/assets/svg/status-change.svg'
+
+const kindIcons = {
+  comment: CommentIcon,
+  statusChange: StatusChangeIcon,
+  commit: CommitIcon,
+  pullRequest: PullRequestIcon
+}
 
 const props = defineProps({
   ticket: {
@@ -113,6 +131,8 @@ function loadMessages () {
           id: item.id,
           name: item.attributes.personDisplayName ?? item.attributes.personEmail ?? 'unknown',
           content: item.attributes.text,
+          kind: item.attributes.kind,
+          isOwn: item.attributes.isOwn,
           createdAt: moment.utc(item.attributes.occurredAt).local(),
           inPast: null
         }))

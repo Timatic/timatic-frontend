@@ -111,7 +111,14 @@ export default {
   deleteSuggestion: 'Delete suggestion',
   deleteEntry: 'Delete entry',
   timeline: 'Timeline',
+  you: 'you',
   timelineLoadingError: 'An error occurred while loading the timeline',
+  timelineKinds: {
+    comment: 'Comment',
+    statusChange: 'Status change',
+    commit: 'Commit',
+    pullRequest: 'Pull request'
+  },
   showMore: 'Show more',
   accept: 'Accept',
   chargeOvertime: 'Charge overtime to customer',
