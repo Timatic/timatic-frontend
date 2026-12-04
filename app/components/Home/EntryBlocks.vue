@@ -11,7 +11,7 @@
           {{ block.duration }}
         </div>
         <customer-pill :name="block.customer.name" />
-        <p class="flex-1 truncate px-4 font-medium">
+        <p class="flex-1 truncate px-4 text-sm">
           {{ block.title }}
         </p>
       </div>
@@ -25,7 +25,7 @@
           {{ block.duration }}
         </div>
         <div class="flex-1 min-w-0 py-3 pr-4">
-          <p class="font-bold text-page-title leading-5" style="word-break: break-word">
+          <p class="text-lg font-medium text-page-title leading-6" style="word-break: break-word">
             {{ block.title }}
           </p>
           <customer-pill :name="block.customer.name" class="my-1" />
@@ -33,7 +33,7 @@
             {{ block.ticketNumber }}
           </p>
         </div>
-        <ul v-if="block.ticketNumber" class="w-1/3 border-l border-divider-gray py-3 px-4 text-sm">
+        <ul v-if="block.ticketNumber" class="w-1/3 border-l border-light-gray py-3 px-4 text-sm">
           <li
             v-for="entry in block.entries"
             :key="entry.id"
