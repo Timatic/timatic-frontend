@@ -142,6 +142,8 @@ const showAccountManagerBudgets = ref(false)
 const openExportModal = ref(false)
 const openCreateBudgetModal = ref(false)
 const tableState = ref({ ...defaultTableState, updating: true })
+// Kept apart from tableState, which only gives the table its starting props.
+let stateInUrl = {}
 const searchOnChangeNo = ref(false)
 
 const loadingBudgets = computed(() => budgetsStore.loadingState)
@@ -285,11 +287,12 @@ function onSortChange (params) {
 function updateState (stateChange) {
   if (tableState.value.updating) return
 
-  const newState = { ...tableState.value, ...stateChange }
+  const newState = { ...tableState.value, ...stateInUrl, ...stateChange }
   delete newState.updating
   newState.filters = Object.fromEntries(
     Object.entries(newState.filters).filter(([, value]) => value !== null && value !== '')
   )
+  stateInUrl = newState
 
   const hash = btoa(JSON.stringify(newState))
   if (decodeURIComponent(route.hash.substr(1)) !== hash) {
@@ -300,22 +303,23 @@ function updateState (stateChange) {
 function restoreTableState () {
   tableState.value.updating = true
   const hash = decodeURIComponent(route.hash.substr(1))
-  let state = { sortBy: {}, filters: {} }
+  let state = {}
   if (hash) {
     try {
       state = JSON.parse(atob(hash))
     } catch {
-      state = { sortBy: {}, filters: {} }
+      state = {}
     }
   }
+  stateInUrl = state
 
-  tableState.value.sortBy.field = state.sortBy.field ?? defaultTableState.sortBy.field
-  tableState.value.sortBy.type = state.sortBy.type ?? defaultTableState.sortBy.type
+  tableState.value.sortBy.field = state.sortBy?.field ?? defaultTableState.sortBy.field
+  tableState.value.sortBy.type = state.sortBy?.type ?? defaultTableState.sortBy.type
   tableState.value.currentPerPage = state.currentPerPage ?? defaultTableState.currentPerPage
   tableState.value.currentPage = state.currentPage ?? defaultTableState.currentPage
-  tableState.value.filters.customer = state.filters.customer ?? ''
-  tableState.value.filters.budgetType = state.filters.budgetType ?? ''
-  tableState.value.filters.budgetTitle = state.filters.budgetTitle ?? ''
+  tableState.value.filters.customer = state.filters?.customer ?? ''
+  tableState.value.filters.budgetType = state.filters?.budgetType ?? ''
+  tableState.value.filters.budgetTitle = state.filters?.budgetTitle ?? ''
 
   nextTick(() => {
     tableState.value.updating = false
