@@ -62,15 +62,16 @@
           </div>
           <div class="pt-4 h-81">
             <div id="calendar-container" class="h-full">
+              <!-- vue-cal only loads its drag module on mount, so remount when the lock flips -->
               <vue-cal
-                :key="reload"
+                :key="calendarKey"
                 active-view="day"
                 :disable-views="['years', 'year', 'month', 'week']"
                 hide-view-selector
                 hide-title-bar
                 :selected-date="displayDate.format('YYYY-MM-DD')"
                 :events="calendarEvents"
-                :editable-events="{ title: false, drag: false, resize: false, delete: false, create: !displayDateIsLocked }"
+                :editable-events="{ title: false, drag: !displayDateIsLocked, resize: !displayDateIsLocked, delete: false, create: !displayDateIsLocked }"
                 :drag-to-create-threshold="15"
                 :snap-to-time="15"
                 :on-event-create="onCalendarEventCreate"
@@ -78,8 +79,8 @@
                 :time-step="30"
                 :time-cell-height="50"
                 @event-drag-create="openEventCreateModalFromCalendar"
-                @event-duration-change="onEventDurationChange"
-                @event-drop="onEventMoved"
+                @event-duration-change="updateEntryTimes($event.event)"
+                @event-drop="updateEntryTimes($event.event)"
               />
             </div>
           </div>
@@ -123,6 +124,8 @@ import { useSuggestionsStore } from '~/stores/suggestions'
 import { useEntriesStore } from '~/stores/entries'
 import { useUsersStore } from '~/stores/users'
 import { getTimaticApi } from '~/utils/timaticApi'
+import { useI18n } from 'vue-i18n'
+import { useToast } from 'vue-toast-notification'
 import PlusIcon from '~/assets/svg/plus.svg'
 
 useHead({ title: 'Activity - Timatic' })
@@ -134,6 +137,8 @@ const customersStore = useCustomersStore()
 const suggestionsStore = useSuggestionsStore()
 const entriesStore = useEntriesStore()
 const usersStore = useUsersStore()
+const { t } = useI18n()
+const toast = useToast()
 
 const rootEl = ref(null)
 const datepicker = ref(null)
@@ -171,13 +176,17 @@ const calendarEvents = computed(() => {
   return entriesForDisplayDate.value.map((entry) => {
     let customer = customersStore.collection.first(customer => customer.id === entry.customerId)
     if (!customer) { customer = { name: 'loading...', color: 'grey' } }
+    const hasOvertime = Boolean(entry.personalOvertime || entry.customerOvertime)
 
     return {
       start: entry.startedAt.format('YYYY-MM-DD HH:mm'),
       end: entry.endedAt.format('YYYY-MM-DD HH:mm'),
       content: customer.name + ' - ' + entry.description,
       class: 'bg-' + customer.color,
-      id: entry.id
+      id: entry.id,
+      // Moving an entry with overtime needs a new overtime window, which only the modal asks for
+      draggable: !hasOvertime,
+      resizable: !hasOvertime
     }
   }).all()
 })
@@ -192,6 +201,13 @@ const activeIntegrationCount = computed(() => integrations.value.filter(integrat
 const displayDateIsLocked = computed(() =>
   displayDate.value.isBefore(moment(usersStore.entryLockDate))
 )
+
+const calendarKey = computed(() => `${reload.value}-${displayDateIsLocked.value}`)
+
+watch(calendarKey, () => {
+  const scrollTop = calendarScrollElement().scrollTop
+  nextTick(() => { calendarScrollElement().scrollTop = scrollTop })
+})
 
 watch(() => usersStore.getCurrentUser, () => loadEntriesAndSuggestions())
 
@@ -209,11 +225,12 @@ onMounted(() => {
     console.error('Error loading integrations:', err)
   })
 
-  nextTick(() => {
-    const selector = '#calendar-container .vuecal__body > div > div'
-    rootEl.value.querySelector(selector).scrollTop = 8 * 2 * 50
-  })
+  nextTick(() => { calendarScrollElement().scrollTop = 8 * 2 * 50 })
 })
+
+function calendarScrollElement () {
+  return rootEl.value.querySelector('#calendar-container .vuecal__body > div > div')
+}
 
 function onCalendarEventCreate (event, deleteFunction) {
   calendarEventDeleteFunction.value = deleteFunction
@@ -226,12 +243,15 @@ function openEventCreateModalFromCalendar () {
   calendarEventDeleteFunction.value()
 }
 
-function onEventDurationChange (event) {
-  entriesStore.updateStartEnd(event.event)
-}
-
-function onEventMoved (event) {
-  entriesStore.updateStartEnd(event.event)
+async function updateEntryTimes (event) {
+  try {
+    await entriesStore.updateStartEnd(event)
+  } catch (err) {
+    console.error('Error updating entry times:', err)
+    toast.error(t('entryTimesNotSaved'))
+    // vue-cal keeps its own moved copy, so remount it to snap back to the stored times
+    reload.value++
+  }
 }
 
 function showSuggestionModal (activity) {

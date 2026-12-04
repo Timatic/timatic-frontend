@@ -40,6 +40,7 @@ export default {
   internal: 'Internal hours',
   description: 'Description',
   addActivity: 'Add activity',
+  entryTimesNotSaved: 'The new time of this entry could not be saved',
   timesheets: 'Timesheets',
   ticket: 'Ticket',
   meeting: 'Meeting',
