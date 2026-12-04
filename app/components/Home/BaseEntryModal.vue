@@ -374,7 +374,7 @@ import { useBudgetTypesStore } from '~/stores/budgetTypes'
 import { useBudgetsStore } from '~/stores/budgets'
 import { useUsersStore } from '~/stores/users'
 import { useCustomersStore } from '~/stores/customers'
-import { useRuntimeConfig } from '#app'
+import { useSettingsStore } from '~/stores/settings'
 
 defineRule('duration', (value) => {
   const duration = moment.duration(value)
@@ -486,8 +486,8 @@ const ticketIsOptional = computed(() => {
   return customerIsOwnOrganisation.value || settlementIsInternal.value
 })
 
-const config = useRuntimeConfig()
-const descriptionIsOptional = computed(() => config.public.descriptionIsOptionalWithTicket && !!parameters.value.ticket)
+const settingsStore = useSettingsStore()
+const descriptionIsOptional = computed(() => settingsStore.settings.descriptionIsOptionalWithTicket && !!parameters.value.ticket)
 
 const descriptionPlaceholder = computed(() => {
   if (!customerIsOwnOrganisation.value) {
