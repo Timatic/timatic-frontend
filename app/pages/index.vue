@@ -64,7 +64,7 @@
             <div id="calendar-container" class="h-full">
               <!-- vue-cal only loads its drag module on mount, so remount when the lock flips -->
               <vue-cal
-                :key="`${reload}-${displayDateIsLocked}`"
+                :key="calendarKey"
                 active-view="day"
                 :disable-views="['years', 'year', 'month', 'week']"
                 hide-view-selector
@@ -176,13 +176,17 @@ const calendarEvents = computed(() => {
   return entriesForDisplayDate.value.map((entry) => {
     let customer = customersStore.collection.first(customer => customer.id === entry.customerId)
     if (!customer) { customer = { name: 'loading...', color: 'grey' } }
+    const hasOvertime = Boolean(entry.personalOvertime || entry.customerOvertime)
 
     return {
       start: entry.startedAt.format('YYYY-MM-DD HH:mm'),
       end: entry.endedAt.format('YYYY-MM-DD HH:mm'),
       content: customer.name + ' - ' + entry.description,
       class: 'bg-' + customer.color,
-      id: entry.id
+      id: entry.id,
+      // Moving an entry with overtime needs a new overtime window, which only the modal asks for
+      draggable: !hasOvertime,
+      resizable: !hasOvertime
     }
   }).all()
 })
@@ -197,6 +201,13 @@ const activeIntegrationCount = computed(() => integrations.value.filter(integrat
 const displayDateIsLocked = computed(() =>
   displayDate.value.isBefore(moment(usersStore.entryLockDate))
 )
+
+const calendarKey = computed(() => `${reload.value}-${displayDateIsLocked.value}`)
+
+watch(calendarKey, () => {
+  const scrollTop = calendarScrollElement().scrollTop
+  nextTick(() => { calendarScrollElement().scrollTop = scrollTop })
+})
 
 watch(() => usersStore.getCurrentUser, () => loadEntriesAndSuggestions())
 
@@ -214,11 +225,12 @@ onMounted(() => {
     console.error('Error loading integrations:', err)
   })
 
-  nextTick(() => {
-    const selector = '#calendar-container .vuecal__body > div > div'
-    rootEl.value.querySelector(selector).scrollTop = 8 * 2 * 50
-  })
+  nextTick(() => { calendarScrollElement().scrollTop = 8 * 2 * 50 })
 })
+
+function calendarScrollElement () {
+  return rootEl.value.querySelector('#calendar-container .vuecal__body > div > div')
+}
 
 function onCalendarEventCreate (event, deleteFunction) {
   calendarEventDeleteFunction.value = deleteFunction
