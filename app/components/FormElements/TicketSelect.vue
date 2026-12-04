@@ -14,7 +14,7 @@
     >
       <template #option="option">
         <span class="mr-5">{{ option.createdAt }}</span>
-        <span class="mr-5">{{ option.key }}</span>
+        <span class="mr-5">{{ option.number }}</span>
         <span>{{ option.title }}</span>
       </template>
       <template #no-options>
@@ -70,7 +70,7 @@ const currentValue = ref('')
 const tickets = ref(collect())
 const ticketsLoaded = ref(false)
 
-const options = computed(() => tickets.value.sortByDesc('key').all())
+const options = computed(() => tickets.value.sortByDesc('number').all())
 
 watch(currentValue, (val) => {
   emit('update:modelValue', val)
@@ -99,7 +99,7 @@ onMounted(async () => {
 function selectOnTicketNumber () {
   if (!props.ticketNumber) return
   fetchTickets(props.ticketNumber).then(() => {
-    currentValue.value = tickets.value.where('key', props.ticketNumber).first()
+    currentValue.value = tickets.value.where('number', props.ticketNumber).first()
   })
 }
 
@@ -108,7 +108,7 @@ function fetchTickets (search = null, loading = null) {
 
   if (isSearch) {
     if (search.length < 3) return Promise.resolve()
-    const cached = tickets.value.where('key', search).first()
+    const cached = tickets.value.where('number', search).first()
     if (cached) return Promise.resolve(cached)
   } else {
     currentValue.value = null
@@ -139,9 +139,8 @@ function fetchTickets (search = null, loading = null) {
           id: ticket.id,
           createdAt: moment(ticket.attributes.createdAt).format('DD-MM-YYYY'),
           title: ticket.attributes.title,
-          key: ticket.attributes.key,
-          number: ticket.attributes.key,
-          label: ticket.attributes.key + ' ' + ticket.attributes.title,
+          number: ticket.attributes.number,
+          label: ticket.attributes.number + ' ' + ticket.attributes.title,
           type: 'ticket',
           url: ticket.attributes.url,
           budgetId: ticket.attributes.budgetId
