@@ -350,7 +350,7 @@
       </button>
     </template>
     <template #side-modal>
-      <client-communication-modal :ticket="parameters.ticket" :date-time="endMoment" :class="showDateInput ? 'high' : '' " />
+      <ticket-timeline-modal :ticket="parameters.ticket" :date-time="endMoment" :class="showDateInput ? 'high' : '' " />
     </template>
   </base-modal>
 </template>
@@ -365,7 +365,7 @@ import TicketSelect from '../FormElements/TicketSelect.vue'
 import CustomerSelect from '../FormElements/CustomerSelect.vue'
 import BudgetSelect from '../FormElements/BudgetSelect.vue'
 import BaseModal from '../BaseModal.vue'
-import ClientCommunicationModal from './ClientCommunicationModal.vue'
+import TicketTimelineModal from './TicketTimelineModal.vue'
 import LinkIcon from '~/assets/svg/external-link.svg'
 import InfoIcon from '~/assets/svg/info.svg'
 import CloseIcon from '~/assets/svg/close.svg'

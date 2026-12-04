@@ -1,10 +1,10 @@
 <template>
-  <div class="modal communication-modal flex items-center justify-center z-30">
+  <div class="modal timeline-modal flex items-center justify-center z-30">
     <div class="modal-container bg-white w-11/12 md:max-w-3xl mx-auto rounded shadow-lg z-30">
       <div class="modal-header py-4 px-5 text-left border-b border-input-border">
         <div class="flex justify-between items-center">
           <p class="font-roboto text-xl leading-8 font-medium">
-            {{ $t('communication') }}
+            {{ $t('timeline') }}
           </p>
         </div>
       </div>
@@ -13,7 +13,7 @@
           {{ $t('selectTicket') }}
         </p>
         <p v-else-if="error">
-          {{ $t('communicationLoadingError') }}
+          {{ $t('timelineLoadingError') }}
         </p>
         <template v-for="message in messages" v-else-if="!loading" :key="message.id">
           <div
@@ -27,14 +27,21 @@
           <div class="flex justify-between messages-center text-page-title relative">
             <div class="absolute" style="top: -62px" :class="{ 'in-past': message.inPast }" />
             <div class="w-1/12">
-              <div class="text-center initials text-sm text-label bg-avatar w-8 h-8 rounded-full">
+              <div
+                class="text-center initials text-sm w-8 h-8 rounded-full"
+                :class="message.isOwn ? 'bg-action-button text-white' : 'bg-avatar text-label'"
+              >
                 {{ initials(message.name) }}
               </div>
             </div>
             <div class="w-2/3 font-medium">
               {{ message.name }}
+              <span v-if="message.isOwn" class="text-sm font-normal text-filter-text">({{ $t('you') }})</span>
             </div>
-            <div class="w-1/6 text-sm text-filter-text text-right">
+            <div class="w-1/6 text-sm text-filter-text text-right flex items-center justify-end gap-1">
+              <span v-if="kindIcons[message.kind]" :title="$t('timelineKinds.' + message.kind)">
+                <component :is="kindIcons[message.kind]" />
+              </span>
               {{ message.createdAt.format('HH:mm') }}
             </div>
           </div>
@@ -66,6 +73,17 @@ import collect from 'collect.js'
 import moment from 'moment'
 import { getTimaticApi } from '~/utils/timaticApi'
 import { initials } from '~/utils/filters'
+import CommentIcon from '~/assets/svg/comment.svg'
+import CommitIcon from '~/assets/svg/commit.svg'
+import PullRequestIcon from '~/assets/svg/pull-request.svg'
+import StatusChangeIcon from '~/assets/svg/status-change.svg'
+
+const kindIcons = {
+  comment: CommentIcon,
+  statusChange: StatusChangeIcon,
+  commit: CommitIcon,
+  pullRequest: PullRequestIcon
+}
 
 const props = defineProps({
   ticket: {
@@ -104,48 +122,21 @@ function loadMessages () {
 
   if (!props.ticket) return
 
-  const url = 'tickets/' + props.ticket.id
   const api = getTimaticApi()
 
-  api.$get(url)
+  api.$get('tickets/' + encodeURIComponent(props.ticket.id) + '/timeline')
     .then((response) => {
-      const ticket = response.data
-      const includes = collect(response.included)
-
-      let name = 'unknown'
-      if (ticket.relationships.contacts.data) {
-        const caller = includes.where('type', 'contacts').firstWhere('id', ticket.relationships.contacts.data.id)
-        name = caller.attributes.name ?? caller.attributes.dynamicName
-      } else if (ticket.relationships.customers.data) {
-        const customer = includes.where('type', 'customers').firstWhere('id', ticket.relationships.customers.data.id)
-        name = customer.attributes.name
-      }
-
-      messages.value.push({
-        name,
-        createdAt: moment.utc(ticket.attributes.creationDate).local(),
-        content: ticket.attributes.title
-      })
-
-      includes.where('type', 'actions').where('attributes.text', '!==', '').each((action) => {
-        const message = action.attributes
-        const messageDate = moment.utc(message.entryDate).local()
-
-        messages.value.push({
-          name: (message.person !== null ? message.person : message.operator),
-          content: message.text,
-          createdAt: messageDate,
-          id: message.id,
+      messages.value = collect(response.data)
+        .map(item => ({
+          id: item.id,
+          name: item.attributes.personDisplayName ?? item.attributes.personEmail ?? 'unknown',
+          content: item.attributes.text,
+          kind: item.attributes.kind,
+          isOwn: item.attributes.isOwn,
+          createdAt: moment.utc(item.attributes.occurredAt).local(),
           inPast: null
-        })
-      })
-
-      messages.value.transform((message) => {
-        message.name = message.name.split(',').reverse().join(' ')
-        return message
-      })
-
-      messages.value = messages.value.sortByDesc(message => message.createdAt.format('X'))
+        }))
+        .sortByDesc(message => message.createdAt.format('X'))
 
       let lastMessage = null
       messages.value.transform((message) => {
@@ -171,7 +162,7 @@ function scrollToDateTime (smoothly = false) {
   })
 
   nextTick(() => {
-    const el = document.querySelector('.communication-modal .in-past')
+    const el = document.querySelector('.timeline-modal .in-past')
     if (el) {
       el.scrollIntoView({ behavior: smoothly ? 'smooth' : 'instant' })
     }
@@ -184,14 +175,14 @@ function scrollToDateTime (smoothly = false) {
   transition: opacity 0.25s ease;
 }
 
-.communication-modal {
+.timeline-modal {
   width: 435px;
 }
 
 .modal-container {
   height: 530px;
 }
-.communication-modal.high .modal-container {
+.timeline-modal.high .modal-container {
   height: 602px;
 }
 .margin-content{
