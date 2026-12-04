@@ -181,7 +181,7 @@ const calendarEvents = computed(() => {
     return {
       start: entry.startedAt.format('YYYY-MM-DD HH:mm'),
       end: entry.endedAt.format('YYYY-MM-DD HH:mm'),
-      content: customer.name + ' - ' + entry.description,
+      content: customer.name + ' - ' + (entry.ticketNumber ? [entry.ticketNumber, entry.ticketTitle].filter(Boolean).join(' ') : entry.description),
       class: 'bg-' + customer.color,
       id: entry.id,
       // Moving an entry with overtime needs a new overtime window, which only the modal asks for
