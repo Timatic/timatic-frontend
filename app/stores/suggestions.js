@@ -25,7 +25,7 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
     const rawSources = collect(response.included).where('type', 'sources')
     const activities = getTransformedActivities(rawActivities, rawEvents, rawEventTypes, rawSources)
 
-    let newSuggestions = collect(response.data).transform((suggestion) => {
+    const newSuggestions = collect(response.data).transform((suggestion) => {
       const activityIds = collect(suggestion.relationships.activities.data).pluck('id')
       return {
         id: suggestion.id,
@@ -35,12 +35,10 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
       }
     })
 
-    if (newSuggestions.count()) {
-      const ids = suggestions.value.pluck('id')
-      newSuggestions = newSuggestions.reject(suggestion => ids.contains(suggestion.id))
-    }
-
-    suggestions.value = suggestions.value.merge(newSuggestions.all())
+    // A rebuild on the server replaces suggestions, so the fetched range is replaced instead of merged
+    suggestions.value = suggestions.value
+      .reject(suggestion => suggestion.date >= params.date.gte && suggestion.date <= params.date.lte)
+      .merge(newSuggestions.all())
   }
 
   async function deleteSuggestion (params) {
