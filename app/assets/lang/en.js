@@ -44,6 +44,8 @@ export default {
   timesheets: 'Timesheets',
   listView: 'List',
   calendarView: 'Calendar',
+  noEntriesYet: 'No hours registered yet.',
+  noEntriesYetHint: 'Add an activity or pick a suggestion.',
   ticket: 'Ticket',
   meeting: 'Meeting',
   phone: 'Phone call',

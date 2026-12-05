@@ -31,7 +31,7 @@
             </transition-group>
           </div>
         </div>
-        <div class="w-col-lg pl-8 z-0">
+        <div class="w-col-lg pl-8 z-0 flex flex-col">
           <div class="flex pl-65 justify-between items-center mb-4">
             <div class="w-1/3">
               <h3 class="text-2xl leading-7 font-body font-bold text-page-title">
@@ -70,7 +70,7 @@
               {{ $t(view + 'View') }}
             </button>
           </div>
-          <div v-if="entriesView === 'list'" class="pt-2 pl-65 h-81 overflow-auto">
+          <div v-if="entriesView === 'list'" class="pt-2 pb-8 pl-65 flex-1 min-h-0 overflow-auto">
             <entry-blocks :entries="entriesForDisplayDate" @open="showUpdateEntryModal" />
           </div>
           <div v-else class="pt-2 h-81">

@@ -1,5 +1,10 @@
 <template>
-  <div class="flex flex-col gap-2">
+  <div v-if="blocks.length === 0" class="h-full flex flex-col items-center justify-center text-center font-bold text-bar-icon">
+    <empty-timesheet-icon class="mb-6" />
+    <p>{{ $t('noEntriesYet') }}</p>
+    <p>{{ $t('noEntriesYetHint') }}</p>
+  </div>
+  <div v-else class="flex flex-col gap-2">
     <template v-for="block in blocks" :key="block.entries[0].id">
       <div
         v-if="block.isShort"
@@ -54,6 +59,7 @@ import { computed, h } from 'vue'
 import { useCustomersStore } from '~/stores/customers'
 import { timeFormat } from '~/utils/filters'
 import ContactIcon from '~/assets/svg/contact.svg'
+import EmptyTimesheetIcon from '~/assets/svg/empty-timesheet.svg'
 
 const props = defineProps({
   entries: {
