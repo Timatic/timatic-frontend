@@ -58,10 +58,10 @@
               </template>
             </VDropdown>
           </div>
-          <div v-if="timeBlocks" class="text-sm text-filter-text leading-5">
-            <p>{{ $t('savedAsEntries', timeBlocks.length) }}</p>
-            <p v-for="block in timeBlocks" :key="block.startedAt.valueOf()">
-              {{ block.startedAt.format('HH:mm') }} - {{ block.endedAt.format('HH:mm') }}
+          <div v-if="activities" class="text-sm text-filter-text leading-5">
+            <p>{{ $t('savedAsEntries', activities.length) }}</p>
+            <p v-for="activity in activities" :key="activity.id">
+              {{ activity.startedAt.format('HH:mm') }} - {{ activity.endedAt.format('HH:mm') }}
             </p>
           </div>
           <div v-show="!activities" class="flex items-center">
@@ -412,8 +412,7 @@ const props = defineProps({
   suggestionId: { default: null, type: String },
   userId: { default: null, type: String },
   activities: { default: null, type: Array },
-  minutesSpent: { default: null, type: Number },
-  timeBlocks: { default: null, type: Array }
+  minutesSpent: { default: null, type: Number }
 })
 
 const emit = defineEmits(['closeModal', 'entrySaved'])
@@ -575,7 +574,7 @@ async function submit () {
     endedAt: endMoment.value
   }
 
-  if (editOvertime.value && !props.timeBlocks) {
+  if (editOvertime.value && !props.activities) {
     const [startHour, startMinute] = parameters.value.customOvertimeHours.start.split(':')
     const startOvertime = startMoment.value.clone().startOf('day').add(startHour, 'hours').add(startMinute, 'minutes')
 
@@ -594,12 +593,12 @@ async function submit () {
     entryFields.suggestionId = props.suggestionId
   }
 
-  const timeRanges = props.timeBlocks
-    ? props.timeBlocks.map(block => ({ startedAt: onEntryDate(block.startedAt), endedAt: onEntryDate(block.endedAt) }))
+  const timeRanges = props.activities
+    ? props.activities.map(activity => ({ startedAt: onEntryDate(activity.startedAt), endedAt: onEntryDate(activity.endedAt) }))
     : [{ startedAt: startMoment.value, endedAt: endMoment.value }]
 
   try {
-    // ponytail: saved one by one, so a failure halfway leaves the earlier blocks saved; a bulk endpoint would make it atomic
+    // ponytail: saved one by one, so a failure halfway leaves the earlier entries saved; a bulk endpoint would make it atomic
     for (const timeRange of timeRanges) {
       await entriesStore.save({ ...entryFields, ...timeRange })
     }
