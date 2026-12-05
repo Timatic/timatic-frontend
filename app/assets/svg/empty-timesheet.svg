@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"
+     class="w-48 text-bar-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
+     stroke="currentColor">
+  <rect x="30" y="12" width="70" height="84" rx="6" />
+  <path d="M52 12v-4h26v4M52 6h26v12H52z" />
+  <path d="M44 38h42M44 54h42M44 70h26" />
+  <circle cx="145" cy="56" r="30" />
+  <path d="M145 38v18l12 8" />
+</svg>
