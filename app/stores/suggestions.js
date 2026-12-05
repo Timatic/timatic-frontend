@@ -44,7 +44,12 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
   async function deleteSuggestion (params) {
     suggestions.value = suggestions.value.reject(suggestion => suggestion.id === params.suggestionId)
     const api = getTimaticApi()
-    await api.$delete('entry-suggestions/' + params.suggestionId)
+    await api.$delete('entry-suggestions/' + params.suggestionId).catch((error) => {
+      // A rebuild may already have removed it, which is the outcome we want
+      if (error.response?.status !== 404) {
+        throw error
+      }
+    })
   }
 
   return { suggestions, collection, fetch, deleteSuggestion }
