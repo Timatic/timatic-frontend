@@ -20,15 +20,17 @@
               {{ $t('manageSources') }}
             </button>
           </div>
-          <div class="overflow-auto h-90 pr-4 pt-2">
+          <div class="overflow-auto h-90 pr-4 pt-2 flex flex-col">
             <transition-group name="suggestions" tag="div" class="relative">
               <div v-for="suggestion in visibleSuggestions" :key="suggestion.id" class="suggestions-item">
                 <suggestion-card :suggestion="suggestion" @modal="showSuggestionModal" />
               </div>
-              <div v-if="visibleSuggestions.count() === 0" key="empty" class="mt-4">
-                <p>{{ $t('noFurtherSuggestions') }}</p>
-              </div>
             </transition-group>
+            <suggestions-empty-state
+              v-if="loadedDate === shortDisplayDate && visibleSuggestions.isEmpty()"
+              :done="entriesForDisplayDate.isNotEmpty()"
+              class="flex-1"
+            />
           </div>
         </div>
         <div class="w-col-lg pl-8 z-0 flex flex-col">
@@ -162,6 +164,8 @@ const selectedSuggestion = ref(null)
 const calendarEventDeleteFunction = ref(null)
 const calendarEvent = ref(null)
 const integrations = ref([])
+// The day whose entries and suggestions have arrived, so the empty state does not flash while loading
+const loadedDate = ref(null)
 
 const displayDate = ref(moment().startOf('day'))
 const entriesView = ref(localStorage.getItem('entriesView') || 'list')
@@ -293,8 +297,10 @@ function showUpdateEntryModal (event) {
 function loadEntriesAndSuggestions () {
   if (usersStore.getCurrentUser.id) {
     const date = displayDate.value.clone().format('YYYY-MM-DD')
-    entriesStore.fetch({ date: displayDate.value })
-    suggestionsStore.fetch({ date: { gte: date, lte: date } })
+    Promise.all([
+      entriesStore.fetch({ date: displayDate.value }),
+      suggestionsStore.fetch({ date: { gte: date, lte: date } })
+    ]).then(() => { loadedDate.value = date })
   }
 }
 
