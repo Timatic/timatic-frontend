@@ -17,7 +17,7 @@ import NoSuggestionsIcon from '~/assets/svg/no-suggestions.svg'
 import SuggestionsDoneIcon from '~/assets/svg/suggestions-done.svg'
 
 defineProps({
-  // The day's suggestions have all been handled, rather than none collected yet
+  // Hours were booked from the day's suggestions, so they have been worked through rather than never collected
   done: {
     type: Boolean,
     default: false

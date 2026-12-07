@@ -28,7 +28,7 @@
             </transition-group>
             <suggestions-empty-state
               v-if="loadedDate === shortDisplayDate && visibleSuggestions.isEmpty()"
-              :done="entriesForDisplayDate.isNotEmpty()"
+              :done="entriesForDisplayDate.contains(entry => entry.isBasedOnSuggestion)"
               class="flex-1"
             />
           </div>
