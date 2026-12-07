@@ -177,7 +177,6 @@ const selectedSuggestion = ref(null)
 const calendarEventDeleteFunction = ref(null)
 const calendarEvent = ref(null)
 const integrations = ref([])
-// The day whose entries and suggestions have arrived, so the empty states do not flash while loading
 const loadedDate = ref(null)
 
 const displayDate = ref(moment().startOf('day'))
@@ -194,7 +193,6 @@ if (route.query.date) {
 
 const longDisplayDate = computed(() => displayDate.value.format('dddd D MMMM'))
 const shortDisplayDate = computed(() => displayDate.value.format('YYYY-MM-DD'))
-// Today's work goes on, so new suggestions can still arrive
 const displayDateIsToday = computed(() => displayDate.value.isSame(moment(), 'day'))
 
 const entriesForDisplayDate = computed(() => {
@@ -235,7 +233,6 @@ const visibleSuggestions = computed(() => suggestionsStore.collection
 
 const dayIsLoaded = computed(() => loadedDate.value === shortDisplayDate.value)
 
-// Hours booked from the day's suggestions mean they were worked through rather than never collected
 const suggestionsAreDone = computed(() => entriesForDisplayDate.value.contains(entry => entry.isBasedOnSuggestion))
 
 const activeIntegrationCount = computed(() => integrations.value.filter(integration => integration.isActive).length)
