@@ -20,6 +20,8 @@ export default {
   noSuggestionsYet: 'No suggestions yet.',
   noSuggestionsYetHint: "Let's get to work!",
   suggestionsDone: 'All done. Enjoy your day!',
+  suggestionsCaughtUp: 'All caught up for now.',
+  suggestionsCaughtUpHint: "We'll keep track while you work.",
   managedByCompany: 'Managed by your company',
   inactive: 'Inactive',
   customerName: 'Customer name',

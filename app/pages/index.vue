@@ -30,7 +30,13 @@
           </div>
           <template v-if="dayIsLoaded && visibleSuggestions.isEmpty()">
             <empty-state v-if="suggestionsAreDone" :icon="SuggestionsDoneIcon" class="absolute inset-0 pr-4">
-              <p>{{ $t('suggestionsDone') }}</p>
+              <template v-if="displayDateIsToday">
+                <p>{{ $t('suggestionsCaughtUp') }}</p>
+                <p>{{ $t('suggestionsCaughtUpHint') }}</p>
+              </template>
+              <p v-else>
+                {{ $t('suggestionsDone') }}
+              </p>
             </empty-state>
             <empty-state v-else :icon="NoSuggestionsIcon" class="absolute inset-0 pr-4">
               <p>{{ $t('noSuggestionsYet') }}</p>
@@ -197,6 +203,8 @@ if (route.query.date) {
 
 const longDisplayDate = computed(() => displayDate.value.format('dddd D MMMM'))
 const shortDisplayDate = computed(() => displayDate.value.format('YYYY-MM-DD'))
+// Today's work goes on, so new suggestions can still arrive
+const displayDateIsToday = computed(() => displayDate.value.isSame(moment(), 'day'))
 
 const entriesForDisplayDate = computed(() => {
   const startedAt = displayDate.value.clone().endOf('day')
