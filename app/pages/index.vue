@@ -29,19 +29,13 @@
             </transition-group>
           </div>
           <template v-if="dayIsLoaded && visibleSuggestions.isEmpty()">
-            <empty-state v-if="suggestionsAreDone" :icon="SuggestionsDoneIcon" class="absolute inset-0 pr-4">
-              <template v-if="displayDateIsToday">
-                <p>{{ $t('suggestionsCaughtUp') }}</p>
-                <p>{{ $t('suggestionsCaughtUpHint') }}</p>
-              </template>
-              <p v-else>
-                {{ $t('suggestionsDone') }}
-              </p>
-            </empty-state>
-            <empty-state v-else :icon="NoSuggestionsIcon" class="absolute inset-0 pr-4">
-              <p>{{ $t('noSuggestionsYet') }}</p>
-              <p>{{ $t('noSuggestionsYetHint') }}</p>
-            </empty-state>
+            <empty-state
+              v-if="suggestionsAreDone"
+              :icon="SuggestionsDoneIcon"
+              :text="$t(displayDateIsToday ? 'suggestionsCaughtUp' : 'suggestionsDone')"
+              class="absolute inset-0 pr-4"
+            />
+            <empty-state v-else :icon="NoSuggestionsIcon" :text="$t('noSuggestionsYet')" class="absolute inset-0 pr-4" />
           </template>
         </div>
         <div class="w-col-lg pl-8 z-0 flex flex-col relative">
@@ -113,11 +107,9 @@
           <empty-state
             v-if="entriesView === 'list' && dayIsLoaded && entriesForDisplayDate.isEmpty()"
             :icon="EmptyTimesheetIcon"
+            :text="$t('noEntriesYet')"
             class="absolute inset-y-0 right-0 left-8 pl-65"
-          >
-            <p>{{ $t('noEntriesYet') }}</p>
-            <p>{{ $t('noEntriesYetHint') }}</p>
-          </empty-state>
+          />
         </div>
       </div>
     </div>
