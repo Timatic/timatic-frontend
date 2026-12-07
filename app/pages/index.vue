@@ -29,7 +29,7 @@
           </div>
           <template v-if="dayIsLoaded && visibleSuggestions.isEmpty()">
             <empty-state
-              v-if="suggestionsAreDone"
+              v-if="suggestionsHaveBeenApplied"
               :icon="SuggestionsDoneIcon"
               :text="$t(displayDateIsToday ? 'suggestionsCaughtUp' : 'suggestionsDone')"
               class="absolute inset-0 pr-4"
@@ -233,7 +233,7 @@ const visibleSuggestions = computed(() => suggestionsStore.collection
 
 const dayIsLoaded = computed(() => loadedDate.value === shortDisplayDate.value)
 
-const suggestionsAreDone = computed(() => entriesForDisplayDate.value.contains(entry => entry.isBasedOnSuggestion))
+const suggestionsHaveBeenApplied = computed(() => entriesForDisplayDate.value.contains(entry => entry.isBasedOnSuggestion))
 
 const activeIntegrationCount = computed(() => integrations.value.filter(integration => integration.isActive).length)
 
