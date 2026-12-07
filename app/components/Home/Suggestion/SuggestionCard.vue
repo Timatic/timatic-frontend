@@ -98,6 +98,7 @@
       v-if="showStackModal && !isInsideModal"
       :suggestion="suggestion"
       @close-modal="showStackModal=false"
+      @modal="showStackModal=false; emit('modal', $event)"
     />
   </div>
 </template>
