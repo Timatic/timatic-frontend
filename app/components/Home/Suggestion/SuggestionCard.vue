@@ -83,6 +83,7 @@
               :src="source.iconUrl"
               :alt="source.sourceId"
               style="height:20px"
+              class="stacked-source-icon"
               :class="{'-mt-1': index > 0}"
             >
           </div>
@@ -196,6 +197,11 @@ function deleteSuggestion () {
 
 .activity-card:hover .delete-suggestion{
   opacity: 1;
+}
+
+/* drop-shadow follows each icon's own shape, so square and round icons both get a white outline */
+.stacked-source-icon {
+  filter: drop-shadow(1px 0 0 white) drop-shadow(-1px 0 0 white) drop-shadow(0 1px 0 white) drop-shadow(0 -1px 0 white);
 }
 
 .stack-tile {
