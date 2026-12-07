@@ -45,6 +45,9 @@
             {{ title }}
           </p>
         </div>
+        <p v-if="repositories.length" class="text-filter-text text-sm leading-5">
+          {{ repositories.join(', ') }}
+        </p>
         <div v-if="suggestion.customerId !== null" class="flex my-1">
           <div class="rounded-full flex justify-start px-2 py-1 my-1 bar-gradient">
             <ContactIcon />
@@ -146,6 +149,7 @@ const firstActivity = computed(() => props.suggestion.activities.first())
 const sources = computed(() => props.suggestion.activities.sortBy('startedAt').flatMap(activity => [activity, ...activity.events.all()]).unique('sourceId').all())
 const title = computed(() => props.suggestion.ticketTitle || firstActivity.value.title)
 const customer = computed(() => customersStore.getById(props.suggestion.customerId))
+const repositories = computed(() => props.suggestion.activities.flatMap(activity => activity.repositories).unique().all())
 const timeStart = computed(() => firstActivity.value.startedAt.format('HH:mm'))
 const timeEnd = computed(() => firstActivity.value.endedAt.format('HH:mm'))
 const duration = computed(() => durationLabel(props.suggestion.minutesSpent))
