@@ -3,7 +3,6 @@
     <app-bar />
     <div class="bg-background">
       <div class="min-h-screen flex px-8 pt-8 text-page-title page-margins page-width h-activity-body overflow-hidden">
-        <!-- Both columns are relative and equally tall, so empty states centred in them line up -->
         <div class="w-col-sm pt-4 relative">
           <div class="flex justify-start">
             <h3 class="text-2xl leading-6 pb-2 font-bold">
