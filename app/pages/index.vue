@@ -3,7 +3,7 @@
     <app-bar />
     <div class="bg-background">
       <div class="min-h-screen flex px-8 pt-8 text-page-title page-margins page-width h-activity-body overflow-hidden">
-        <div class="w-col-sm pt-4">
+        <div class="w-col-sm pt-4 relative">
           <div class="flex justify-start">
             <h3 class="text-2xl leading-6 pb-2 font-bold">
               {{ $t('suggestedActivities') }}
@@ -25,13 +25,19 @@
               <div v-for="suggestion in visibleSuggestions" :key="suggestion.id" class="suggestions-item">
                 <suggestion-card :suggestion="suggestion" @modal="showSuggestionModal" />
               </div>
-              <div v-if="visibleSuggestions.count() === 0" key="empty" class="mt-4">
-                <p>{{ $t('noFurtherSuggestions') }}</p>
-              </div>
             </transition-group>
           </div>
+          <template v-if="dayIsLoaded && visibleSuggestions.isEmpty()">
+            <empty-state
+              v-if="suggestionsHaveBeenApplied"
+              :icon="SuggestionsDoneIcon"
+              :text="$t(displayDateIsToday ? 'suggestionsCaughtUp' : 'suggestionsDone')"
+              class="absolute inset-0 pr-4"
+            />
+            <empty-state v-else :icon="NoSuggestionsIcon" :text="$t('noSuggestionsYet')" class="absolute inset-0 pr-4" />
+          </template>
         </div>
-        <div class="w-col-lg pl-8 z-0 flex flex-col">
+        <div class="w-col-lg pl-8 z-0 flex flex-col relative">
           <div class="flex pl-65 justify-between items-center mb-4">
             <div class="w-1/3">
               <h3 class="text-2xl leading-7 font-body font-bold text-page-title">
@@ -97,6 +103,12 @@
               />
             </div>
           </div>
+          <empty-state
+            v-if="entriesView === 'list' && dayIsLoaded && entriesForDisplayDate.isEmpty()"
+            :icon="EmptyTimesheetIcon"
+            :text="$t('noEntriesYet')"
+            class="absolute inset-y-0 right-0 left-8 pl-65"
+          />
         </div>
       </div>
     </div>
@@ -140,6 +152,9 @@ import { getTimaticApi } from '~/utils/timaticApi'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toast-notification'
 import PlusIcon from '~/assets/svg/plus.svg'
+import EmptyTimesheetIcon from '~/assets/svg/empty-timesheet.svg'
+import NoSuggestionsIcon from '~/assets/svg/no-suggestions.svg'
+import SuggestionsDoneIcon from '~/assets/svg/suggestions-done.svg'
 
 useHead({ title: 'Activity - Timatic' })
 
@@ -162,6 +177,7 @@ const selectedSuggestion = ref(null)
 const calendarEventDeleteFunction = ref(null)
 const calendarEvent = ref(null)
 const integrations = ref([])
+const loadedDate = ref(null)
 
 const displayDate = ref(moment().startOf('day'))
 const entriesView = ref(localStorage.getItem('entriesView') || 'list')
@@ -177,6 +193,7 @@ if (route.query.date) {
 
 const longDisplayDate = computed(() => displayDate.value.format('dddd D MMMM'))
 const shortDisplayDate = computed(() => displayDate.value.format('YYYY-MM-DD'))
+const displayDateIsToday = computed(() => displayDate.value.isSame(moment(), 'day'))
 
 const entriesForDisplayDate = computed(() => {
   const startedAt = displayDate.value.clone().endOf('day')
@@ -213,6 +230,10 @@ const visibleSuggestions = computed(() => suggestionsStore.collection
   .where('date', shortDisplayDate.value)
   .sortBy(suggestion => suggestion.activities.first().startedAt)
 )
+
+const dayIsLoaded = computed(() => loadedDate.value === shortDisplayDate.value)
+
+const suggestionsHaveBeenApplied = computed(() => entriesForDisplayDate.value.contains(entry => entry.isBasedOnSuggestion))
 
 const activeIntegrationCount = computed(() => integrations.value.filter(integration => integration.isActive).length)
 
@@ -293,8 +314,10 @@ function showUpdateEntryModal (event) {
 function loadEntriesAndSuggestions () {
   if (usersStore.getCurrentUser.id) {
     const date = displayDate.value.clone().format('YYYY-MM-DD')
-    entriesStore.fetch({ date: displayDate.value })
-    suggestionsStore.fetch({ date: { gte: date, lte: date } })
+    Promise.all([
+      entriesStore.fetch({ date: displayDate.value }),
+      suggestionsStore.fetch({ date: { gte: date, lte: date } })
+    ]).then(() => { loadedDate.value = date })
   }
 }
 

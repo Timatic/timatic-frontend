@@ -1,10 +1,11 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"
-     class="w-48 text-bar-icon" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
-     stroke="currentColor">
-  <rect x="30" y="12" width="70" height="84" rx="6" />
-  <path d="M52 12v-4h26v4M52 6h26v12H52z" />
-  <path d="M44 38h42M44 54h42M44 70h26" />
-  <circle cx="145" cy="56" r="30" />
-  <path d="M145 38v18l12 8" />
+<svg width="153" height="106" viewBox="0 0 153 106" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+<g stroke-width="4.5">
+<path d="M26 18H11C7.13 18 4 21.13 4 25V93C4 96.87 7.13 100 11 100H71C74.87 100 78 96.87 78 93V25C78 21.13 74.87 18 71 18H56"/>
+<path d="M30 12H35C35 8.69 37.69 6 41 6C44.31 6 47 8.69 47 12H52C54.21 12 56 13.79 56 16V20C56 22.21 54.21 24 52 24H30C27.79 24 26 22.21 26 20V16C26 13.79 27.79 12 30 12Z"/>
+<path d="M21 48H61M21 62H61M21 76H43"/>
+</g>
+<rect x="11.9" y="31.9" width="58.2" height="60.2" rx="2" stroke-width="2.3"/>
+<g stroke-width="3.5" transform="translate(123 67.6) rotate(30)">
+<path d="M-7 22V-38C-7 -41.87 -3.87 -45 0 -45C3.87 -45 7 -41.87 7 -38V22L0 38L-7 22H7M-7 -30H7M-3 31.1H3"/>
+</g>
 </svg>
