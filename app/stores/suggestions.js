@@ -71,6 +71,7 @@ function getTransformedActivities (rawActivities, rawEvents, rawEventTypes, rawS
       endedAt: moment(activity.attributes.endedAt),
       eventTypeNames: eventTypeIds.map(id => rawEventTypes.firstWhere('id', id)?.attributes.name).filter().join(', '),
       isTicketTagged: eventTypeIds.contains('ticket_tagged'),
+      repositories: events.map(event => event.metaData?.repository).filter().unique().all(),
       iconUrl: rawSources.firstWhere('id', activity.attributes.sourceId)?.attributes.iconUrl,
       events
     }

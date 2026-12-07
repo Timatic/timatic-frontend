@@ -25,6 +25,9 @@
       <p class="leading-5 mb-1 text-page-title text-lg font-medium" style="word-break: break-word">
         {{ activity.title }}
       </p>
+      <p v-if="activity.repositories.length" class="text-filter-text text-sm leading-5">
+        {{ activity.repositories.join(', ') }}
+      </p>
       <div v-if="eventTitles.length" class="text-filter-text text-sm leading-5" style="word-break: break-word">
         <p v-for="eventTitle in eventTitles.slice(0, 3)" :key="eventTitle">
           {{ eventTitle }}
