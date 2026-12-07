@@ -1,12 +1,11 @@
-<svg width="156" height="106" viewBox="0 0 156 106" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+<svg width="153" height="106" viewBox="0 0 153 106" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
 <g stroke-width="4.5">
 <path d="M26 18H11C7.13 18 4 21.13 4 25V93C4 96.87 7.13 100 11 100H71C74.87 100 78 96.87 78 93V25C78 21.13 74.87 18 71 18H56"/>
 <path d="M30 12H35C35 8.69 37.69 6 41 6C44.31 6 47 8.69 47 12H52C54.21 12 56 13.79 56 16V20C56 22.21 54.21 24 52 24H30C27.79 24 26 22.21 26 20V16C26 13.79 27.79 12 30 12Z"/>
 <path d="M21 48H61M21 62H61M21 76H43"/>
 </g>
 <rect x="11.9" y="31.9" width="58.2" height="60.2" rx="2" stroke-width="2.3"/>
-<g stroke-width="3.5">
-<circle cx="128" cy="76.5" r="24"/>
-<path d="M128 52.5V44M122 44H134M145 59.5L148.5 56M128 76.5V63M128 76.5L136.5 81.5"/>
+<g stroke-width="3.5" transform="translate(123 67.6) rotate(30)">
+<path d="M-7 22V-38C-7 -41.87 -3.87 -45 0 -45C3.87 -45 7 -41.87 7 -38V22L0 38L-7 22H7M-7 -30H7M-3 31.1H3"/>
 </g>
 </svg>

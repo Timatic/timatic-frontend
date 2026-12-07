@@ -3,7 +3,8 @@
     <app-bar />
     <div class="bg-background">
       <div class="min-h-screen flex px-8 pt-8 text-page-title page-margins page-width h-activity-body overflow-hidden">
-        <div class="w-col-sm pt-4">
+        <!-- Both columns are relative and equally tall, so empty states centred in them line up -->
+        <div class="w-col-sm pt-4 relative">
           <div class="flex justify-start">
             <h3 class="text-2xl leading-6 pb-2 font-bold">
               {{ $t('suggestedActivities') }}
@@ -20,20 +21,24 @@
               {{ $t('manageSources') }}
             </button>
           </div>
-          <div class="overflow-auto h-90 pr-4 pt-2 flex flex-col">
+          <div class="overflow-auto h-90 pr-4 pt-2">
             <transition-group name="suggestions" tag="div" class="relative">
               <div v-for="suggestion in visibleSuggestions" :key="suggestion.id" class="suggestions-item">
                 <suggestion-card :suggestion="suggestion" @modal="showSuggestionModal" />
               </div>
             </transition-group>
-            <suggestions-empty-state
-              v-if="loadedDate === shortDisplayDate && visibleSuggestions.isEmpty()"
-              :done="entriesForDisplayDate.contains(entry => entry.isBasedOnSuggestion)"
-              class="flex-1"
-            />
           </div>
+          <template v-if="dayIsLoaded && visibleSuggestions.isEmpty()">
+            <empty-state v-if="suggestionsAreDone" :icon="SuggestionsDoneIcon" class="absolute inset-0 pr-4">
+              <p>{{ $t('suggestionsDone') }}</p>
+            </empty-state>
+            <empty-state v-else :icon="NoSuggestionsIcon" class="absolute inset-0 pr-4">
+              <p>{{ $t('noSuggestionsYet') }}</p>
+              <p>{{ $t('noSuggestionsYetHint') }}</p>
+            </empty-state>
+          </template>
         </div>
-        <div class="w-col-lg pl-8 z-0 flex flex-col">
+        <div class="w-col-lg pl-8 z-0 flex flex-col relative">
           <div class="flex pl-65 justify-between items-center mb-4">
             <div class="w-1/3">
               <h3 class="text-2xl leading-7 font-body font-bold text-page-title">
@@ -99,6 +104,14 @@
               />
             </div>
           </div>
+          <empty-state
+            v-if="entriesView === 'list' && dayIsLoaded && entriesForDisplayDate.isEmpty()"
+            :icon="EmptyTimesheetIcon"
+            class="absolute inset-y-0 right-0 left-8 pl-65"
+          >
+            <p>{{ $t('noEntriesYet') }}</p>
+            <p>{{ $t('noEntriesYetHint') }}</p>
+          </empty-state>
         </div>
       </div>
     </div>
@@ -142,6 +155,9 @@ import { getTimaticApi } from '~/utils/timaticApi'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toast-notification'
 import PlusIcon from '~/assets/svg/plus.svg'
+import EmptyTimesheetIcon from '~/assets/svg/empty-timesheet.svg'
+import NoSuggestionsIcon from '~/assets/svg/no-suggestions.svg'
+import SuggestionsDoneIcon from '~/assets/svg/suggestions-done.svg'
 
 useHead({ title: 'Activity - Timatic' })
 
@@ -164,7 +180,7 @@ const selectedSuggestion = ref(null)
 const calendarEventDeleteFunction = ref(null)
 const calendarEvent = ref(null)
 const integrations = ref([])
-// The day whose entries and suggestions have arrived, so the empty state does not flash while loading
+// The day whose entries and suggestions have arrived, so the empty states do not flash while loading
 const loadedDate = ref(null)
 
 const displayDate = ref(moment().startOf('day'))
@@ -217,6 +233,11 @@ const visibleSuggestions = computed(() => suggestionsStore.collection
   .where('date', shortDisplayDate.value)
   .sortBy(suggestion => suggestion.activities.first().startedAt)
 )
+
+const dayIsLoaded = computed(() => loadedDate.value === shortDisplayDate.value)
+
+// Hours booked from the day's suggestions mean they were worked through rather than never collected
+const suggestionsAreDone = computed(() => entriesForDisplayDate.value.contains(entry => entry.isBasedOnSuggestion))
 
 const activeIntegrationCount = computed(() => integrations.value.filter(integration => integration.isActive).length)
 
