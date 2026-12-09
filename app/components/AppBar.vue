@@ -84,6 +84,7 @@
         </VMenu>
       </div>
     </div>
+    <SubscriptionNotice />
   </div>
 </template>
 

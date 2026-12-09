@@ -29,15 +29,22 @@
 import { computed } from 'vue'
 import { useRoute } from '#app'
 import { useUsersStore } from '~/stores/users'
+import { useSettingsStore } from '~/stores/settings'
 
 const route = useRoute()
 const usersStore = useUsersStore()
+const settingsStore = useSettingsStore()
 
 const menu = [
   { path: '/admin/users/', label: 'admin.users.title' },
-  { path: '/admin/roles/', label: 'admin.roles.title', permission: 'roles.update' }
+  { path: '/admin/roles/', label: 'admin.roles.title', permission: 'roles.update' },
+  { path: '/admin/subscription/', label: 'admin.subscription.title', permission: 'subscription.update', needsSubscription: true },
+  { path: '/admin/usage/', label: 'admin.usage.title', permission: 'usage.read' }
 ]
 
-const visibleMenu = computed(() => menu.filter(item => !item.permission || usersStore.can(item.permission)))
+const visibleMenu = computed(() => menu.filter(item =>
+  (!item.permission || usersStore.can(item.permission)) &&
+  (!item.needsSubscription || settingsStore.subscription)
+))
 const canSeeCurrentSection = computed(() => visibleMenu.value.some(item => (route.path + '/').startsWith(item.path)))
 </script>

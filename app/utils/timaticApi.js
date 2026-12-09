@@ -36,6 +36,15 @@ export function getTimaticApi () {
   instance.interceptors.response.use(
     response => response,
     (error) => {
+      // The installation went read-only: tell the user, and refresh the settings so the banner shows
+      if (error.response?.status === 402) {
+        return Promise.all([import('vue-toast-notification'), import('~/stores/settings')])
+          .then(([{ useToast }, { useSettingsStore }]) => {
+            useToast().error(error.response.data?.errors?.[0]?.detail ?? 'Timatic is read-only.')
+            return useSettingsStore().fetch()
+          })
+          .then(() => Promise.reject(error))
+      }
       if (error.response?.status === 401) {
         return import('~/stores/auth')
           .then(({ useAuthStore }) => useAuthStore().reauthenticate(window.location.pathname + window.location.search))
