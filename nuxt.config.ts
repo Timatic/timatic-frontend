@@ -2,6 +2,9 @@ import svgLoader from 'vite-svg-loader'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  // Layers for a separate build, e.g. the hosted build: TIMATIC_LAYERS=@timatic/billing-ui. See CLAUDE.md.
+  extends: (process.env.TIMATIC_LAYERS ?? '').split(',').filter(Boolean),
+
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 

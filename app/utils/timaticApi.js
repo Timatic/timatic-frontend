@@ -1,6 +1,7 @@
 import axios from 'axios'
 import * as qs from 'qs'
 import { readToken } from '~/utils/tokenStorage'
+import { useExtensions } from '~/utils/extensions'
 
 let _instance = null
 
@@ -35,7 +36,10 @@ export function getTimaticApi () {
 
   instance.interceptors.response.use(
     response => response,
-    (error) => {
+    async (error) => {
+      for (const handler of useExtensions().apiErrorHandlers) {
+        await handler(error)
+      }
       if (error.response?.status === 401) {
         return import('~/stores/auth')
           .then(({ useAuthStore }) => useAuthStore().reauthenticate(window.location.pathname + window.location.search))
