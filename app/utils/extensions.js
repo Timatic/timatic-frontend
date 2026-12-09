@@ -6,8 +6,7 @@ import { reactive, markRaw } from 'vue'
  */
 const extensions = reactive({
   adminMenuItems: [],
-  appBarNotices: [],
-  apiErrorHandlers: []
+  appBarNotices: []
 })
 
 /**
@@ -25,15 +24,6 @@ export function registerAdminMenuItem (item) {
  */
 export function registerAppBarNotice (component) {
   extensions.appBarNotices.push(markRaw(component))
-}
-
-/**
- * Called with every failed API response, before the error reaches the caller.
- *
- * @param {(error: import('axios').AxiosError) => void | Promise<void>} handler
- */
-export function registerApiErrorHandler (handler) {
-  extensions.apiErrorHandlers.push(handler)
 }
 
 export function useExtensions () {
