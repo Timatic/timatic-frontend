@@ -1,6 +1,7 @@
 import axios from 'axios'
 import * as qs from 'qs'
 import { readToken } from '~/utils/tokenStorage'
+import { useExtensions } from '~/utils/extensions'
 
 let _instance = null
 
@@ -35,15 +36,9 @@ export function getTimaticApi () {
 
   instance.interceptors.response.use(
     response => response,
-    (error) => {
-      // The installation went read-only: tell the user, and refresh the settings so the banner shows
-      if (error.response?.status === 402) {
-        return Promise.all([import('vue-toast-notification'), import('~/stores/settings')])
-          .then(([{ useToast }, { useSettingsStore }]) => {
-            useToast().error(error.response.data?.errors?.[0]?.detail ?? 'Timatic is read-only.')
-            return useSettingsStore().fetch()
-          })
-          .then(() => Promise.reject(error))
+    async (error) => {
+      for (const handler of useExtensions().apiErrorHandlers) {
+        await handler(error)
       }
       if (error.response?.status === 401) {
         return import('~/stores/auth')

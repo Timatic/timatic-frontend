@@ -233,40 +233,7 @@ export default {
       confirmDelete: 'Delete the role {name}?',
       deleteDisabled: 'A role can only be deleted when no user has it',
       saved: 'Role saved'
-    },
-    subscription: {
-      title: 'Subscription',
-      intro: 'You pay per active user per month, after the month ends.',
-      plan: 'Plan',
-      trialEndsOn: 'Trial ends on {date}',
-      activeThisMonth: 'Active users this month',
-      seeWho: 'See who',
-      states: {
-        trial: 'Trial',
-        active: 'Active',
-        past_due: 'Payment due',
-        read_only: 'Read-only',
-        canceled: 'Canceled'
-      },
-      plans: {
-        team: 'Team',
-        business: 'Business'
-      }
-    },
-    usage: {
-      title: 'Usage',
-      intro: 'Active means at least one entry or event in the month.',
-      perMonth: 'Active users per month',
-      openMonthHint: 'The current month is still counting',
-      activeIn: '{month} · {count} active',
-      user: 'User',
-      team: 'Team',
-      firstActivity: 'First activity',
-      unknownUser: 'User {id}'
     }
-  },
-  subscriptionNotice: {
-    manage: 'Manage subscription'
   },
   hoursExport: 'Hours export',
   fromMonth: 'From month',
