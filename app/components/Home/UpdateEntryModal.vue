@@ -108,7 +108,8 @@ const title = computed(() => {
 
 async function deleteEntry () {
   if (confirm(t('deleteEntryConfirm'))) {
-    const { id, date, isBasedOnSuggestion } = props.entry
+    const { id, isBasedOnSuggestion } = props.entry
+    const date = moment(props.entry.startedAt).format('YYYY-MM-DD')
     emit('closeModal')
     await entriesStore.deleteEntry({ entryId: id })
     if (isBasedOnSuggestion) {
