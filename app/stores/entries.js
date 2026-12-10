@@ -104,9 +104,8 @@ export const useEntriesStore = defineStore('entries', () => {
   }
 
   async function deleteEntry (params) {
-    const api = getTimaticApi()
-    api.$delete('entries/' + params.entryId)
     remove(params.entryId)
+    await getTimaticApi().$delete('entries/' + params.entryId)
   }
 
   async function updateStartEnd (event) {

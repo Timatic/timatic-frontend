@@ -41,8 +41,13 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
       .merge(newSuggestions.all())
   }
 
+  // A booked suggestion stays on the server, where its entry hides it from the list
+  function hide (suggestionId) {
+    suggestions.value = suggestions.value.reject(suggestion => suggestion.id === suggestionId)
+  }
+
   async function deleteSuggestion (params) {
-    suggestions.value = suggestions.value.reject(suggestion => suggestion.id === params.suggestionId)
+    hide(params.suggestionId)
     const api = getTimaticApi()
     await api.$delete('entry-suggestions/' + params.suggestionId).catch((error) => {
       // A rebuild may already have removed it, which is the outcome we want
@@ -52,7 +57,7 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
     })
   }
 
-  return { suggestions, collection, fetch, deleteSuggestion }
+  return { suggestions, collection, fetch, hide, deleteSuggestion }
 })
 
 function getTransformedActivities (rawActivities, rawEvents, rawEventTypes, rawSources) {

@@ -43,6 +43,7 @@ import EntryModal from './BaseEntryModal.vue'
 import { useCustomersStore } from '~/stores/customers'
 import { useUsersStore } from '~/stores/users'
 import { useEntriesStore } from '~/stores/entries'
+import { useSuggestionsStore } from '~/stores/suggestions'
 import { useBudgetsStore } from '~/stores/budgets'
 
 const props = defineProps({
@@ -62,6 +63,7 @@ const { t } = useI18n()
 const customersStore = useCustomersStore()
 const usersStore = useUsersStore()
 const entriesStore = useEntriesStore()
+const suggestionsStore = useSuggestionsStore()
 const budgetsStore = useBudgetsStore()
 
 const isLocked = computed(() => {
@@ -104,10 +106,16 @@ const title = computed(() => {
   return t2
 })
 
-function deleteEntry () {
+async function deleteEntry () {
   if (confirm(t('deleteEntryConfirm'))) {
-    entriesStore.deleteEntry({ entryId: props.entry.id })
+    const { id, isBasedOnSuggestion } = props.entry
+    const date = moment(props.entry.startedAt).format('YYYY-MM-DD')
     emit('closeModal')
+    await entriesStore.deleteEntry({ entryId: id })
+    if (isBasedOnSuggestion) {
+      // Without its entry the suggestion is back in the list
+      suggestionsStore.fetch({ date: { gte: date, lte: date } })
+    }
   }
 }
 </script>
