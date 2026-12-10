@@ -51,8 +51,8 @@ const date = computed(() => firstStartedAt.value.clone().startOf('day'))
 const settlement = computed(() => props.suggestion.activities.first().isInternal ? 'internal' : 'paid')
 const description = computed(() => props.suggestion.activities.first().description)
 
-async function onSubmit ($event) {
-  await suggestionsStore.deleteSuggestion({ suggestionId: props.suggestion.id })
+function onSubmit ($event) {
+  suggestionsStore.hide(props.suggestion.id)
   emit('entrySaved', $event)
   emit('closeModal')
 }
