@@ -46,7 +46,10 @@
           </p>
         </div>
         <p v-if="repositories.length" class="text-filter-text text-sm leading-5">
-          {{ repositories.join(', ') }}
+          {{ repositories.slice(0, 2).join(', ') }}
+          <template v-if="repositories.length > 2">
+            {{ $t('moreCount', { count: repositories.length - 2 }) }}
+          </template>
         </p>
         <div v-if="suggestion.customerId !== null" class="flex my-1">
           <div class="rounded-full flex justify-start px-2 py-1 my-1 bar-gradient">

@@ -26,7 +26,10 @@
         {{ activity.title }}
       </p>
       <p v-if="activity.repositories.length" class="text-filter-text text-sm leading-5">
-        {{ activity.repositories.join(', ') }}
+        {{ activity.repositories.slice(0, 2).join(', ') }}
+        <template v-if="activity.repositories.length > 2">
+          {{ $t('moreCount', { count: activity.repositories.length - 2 }) }}
+        </template>
       </p>
       <div v-if="eventTitles.length" class="text-filter-text text-sm leading-5" style="word-break: break-word">
         <p v-for="eventTitle in eventTitles.slice(0, 3)" :key="eventTitle">
