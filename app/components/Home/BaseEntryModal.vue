@@ -444,6 +444,7 @@ const parameters = ref({
 const duration = ref('')
 const error = ref(null)
 const editOvertime = ref(false)
+let isSubmitting = false
 
 const stackedDuration = computed(() => props.activities && durationLabel(props.minutesSpent))
 const customerNotSelected = computed(() => parameters.value.customer === null)
@@ -581,6 +582,17 @@ function calculateDuration () {
 }
 
 async function submit () {
+  if (isSubmitting) return
+  isSubmitting = true
+
+  try {
+    await saveEntries()
+  } finally {
+    isSubmitting = false
+  }
+}
+
+async function saveEntries () {
   if (ticketIsIncomplete.value) {
     await ticketField.value.whenTicketNumberIsLookedUp()
     await nextTick()
