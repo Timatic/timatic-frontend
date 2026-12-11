@@ -405,6 +405,7 @@ const props = defineProps({
   ticketId: { default: null, type: String },
   ticketNumber: { default: null, type: String },
   ticketTitle: { default: null, type: String },
+  ticketUrl: { default: null, type: String },
   description: { default: null, type: String },
   budget: { default: null, type: Object },
   overtime: { default: null, type: Boolean },
@@ -558,6 +559,7 @@ if (props.ticketNumber) {
     id: props.ticketId ?? undefined,
     number: props.ticketNumber,
     title: props.ticketTitle ?? undefined,
+    url: props.ticketUrl ?? undefined,
     label: [props.ticketNumber, props.ticketTitle].filter(Boolean).join(' '),
     type: 'ticket'
   }

@@ -7,6 +7,7 @@
     :ticket-id="suggestion.ticket?.id ?? suggestion.ticketId"
     :ticket-number="suggestion.ticketNumber"
     :ticket-title="suggestion.ticket?.title"
+    :ticket-url="suggestion.ticket?.url"
     :suggestion-id="suggestion.id"
     :date="date"
     :show-date-input="true"
