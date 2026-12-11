@@ -143,6 +143,7 @@
           <div class="leading-5 font-roboto">
             <VeeField v-slot="{ errors }" name="ticket" :rules="ticketIsOptional ? '' : 'required'" :model-value="parameters.ticket">
               <ticket-select
+                ref="ticketField"
                 v-model="parameters.ticket"
                 :customer="customerNotSelected ? null : parameters.customer"
                 :classes="errors.length > 0 ? 'is-invalid' : null"
@@ -401,7 +402,9 @@ const props = defineProps({
   timeStart: { default: null, type: String },
   timeEnd: { default: null, type: String },
   customer: { default: null, type: Object },
+  ticketId: { default: null, type: String },
   ticketNumber: { default: null, type: String },
+  ticketTitle: { default: null, type: String },
   description: { default: null, type: String },
   budget: { default: null, type: Object },
   overtime: { default: null, type: Boolean },
@@ -424,6 +427,7 @@ const usersStore = useUsersStore()
 const customersStore = useCustomersStore()
 
 const durationValidator = ref(null)
+const ticketField = ref(null)
 const parameters = ref({
   date: '',
   timeStart: '',
@@ -443,6 +447,7 @@ const editOvertime = ref(false)
 
 const stackedDuration = computed(() => props.activities && durationLabel(props.minutesSpent))
 const customerNotSelected = computed(() => parameters.value.customer === null)
+const ticketIsIncomplete = computed(() => !!parameters.value.ticket && !(parameters.value.ticket.id && parameters.value.ticket.title))
 const settlementIsInternal = computed(() => parameters.value.settlement === 'internal')
 const customerIsOwnOrganisation = computed(() => parameters.value.customer?.isOwnOrganization === true)
 
@@ -547,6 +552,15 @@ parameters.value.date = props.date.format('DD-MM-YYYY')
 if (props.timeStart) parameters.value.timeStart = props.timeStart
 if (props.timeEnd) parameters.value.timeEnd = props.timeEnd
 if (props.customer) parameters.value.customer = props.customer
+if (props.ticketNumber) {
+  parameters.value.ticket = {
+    id: props.ticketId ?? undefined,
+    number: props.ticketNumber,
+    title: props.ticketTitle ?? undefined,
+    label: [props.ticketNumber, props.ticketTitle].filter(Boolean).join(' '),
+    type: 'ticket'
+  }
+}
 if (props.description) parameters.value.description = props.description
 if (props.overtime) parameters.value.overtime = props.overtime
 if (props.chargeCustomer) parameters.value.chargeCustomer = props.chargeCustomer
@@ -567,6 +581,11 @@ function calculateDuration () {
 }
 
 async function submit () {
+  if (ticketIsIncomplete.value) {
+    await ticketField.value.whenTicketNumberIsLookedUp()
+    await nextTick()
+  }
+
   const entryFields = {
     ...parameters.value,
     type: 'regular',

@@ -103,7 +103,7 @@ const messages = ref(collect())
 const loading = ref(true)
 const error = ref(false)
 
-watch(() => props.ticket, () => {
+watch(() => props.ticket?.id, () => {
   loadMessages()
 })
 
@@ -121,7 +121,7 @@ function loadMessages () {
   error.value = false
   messages.value = collect()
 
-  if (!props.ticket) return
+  if (!props.ticket?.id) return
 
   const api = getTimaticApi()
 
