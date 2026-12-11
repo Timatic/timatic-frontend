@@ -150,7 +150,7 @@ const isStacked = computed(() => !hasOnlyOneActivity.value)
 const firstActivity = computed(() => props.suggestion.activities.first())
 // Events of other sources can underline an activity, so they count as sources of the stack too.
 const sources = computed(() => props.suggestion.activities.sortBy('startedAt').flatMap(activity => [activity, ...activity.events.all()]).unique('sourceId').all())
-const title = computed(() => props.suggestion.ticketTitle || firstActivity.value.title)
+const title = computed(() => props.suggestion.ticket?.title || firstActivity.value.title)
 const customer = computed(() => customersStore.getById(props.suggestion.customerId))
 const repositories = computed(() => props.suggestion.activities.flatMap(activity => activity.repositories).unique().all())
 const timeStart = computed(() => firstActivity.value.startedAt.format('HH:mm'))

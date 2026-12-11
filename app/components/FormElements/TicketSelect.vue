@@ -66,9 +66,10 @@ const { t } = useI18n()
 const customersStore = useCustomersStore()
 
 const ticketInput = ref(null)
-const currentValue = ref('')
+const currentValue = ref(props.modelValue)
 const tickets = ref(collect())
 const ticketsLoaded = ref(false)
+let ticketNumberLookup = Promise.resolve()
 
 const options = computed(() => tickets.value.sortByDesc('number').all())
 
@@ -79,8 +80,9 @@ watch(currentValue, (val) => {
 watch(() => props.customer, async (val) => {
   if (val) {
     tickets.value = collect()
+    currentValue.value = null
     await fetchTickets()
-    selectOnTicketNumber()
+    ticketNumberLookup = selectOnTicketNumber()
   }
 })
 
@@ -88,18 +90,21 @@ watch(() => props.modelValue, (newVal) => {
   currentValue.value = newVal
 })
 
-onMounted(async () => {
+onMounted(() => {
   if (props.customer) {
-    currentValue.value = null
-    await fetchTickets()
-    selectOnTicketNumber()
+    fetchTickets()
+    ticketNumberLookup = selectOnTicketNumber()
   }
 })
 
+defineExpose({ whenTicketNumberIsLookedUp: () => ticketNumberLookup })
+
 function selectOnTicketNumber () {
-  if (!props.ticketNumber) return
-  fetchTickets(props.ticketNumber).then(() => {
-    currentValue.value = tickets.value.where('number', props.ticketNumber).first()
+  if (!props.ticketNumber) return Promise.resolve()
+  return fetchTickets(props.ticketNumber).then(() => {
+    const ticket = tickets.value.firstWhere('number', props.ticketNumber)
+    const selectionIsUntouched = !currentValue.value || currentValue.value.number === props.ticketNumber
+    if (ticket && selectionIsUntouched) currentValue.value = ticket
   })
 }
 
@@ -111,7 +116,6 @@ function fetchTickets (search = null, loading = null) {
     const cached = tickets.value.where('number', search).first()
     if (cached) return Promise.resolve(cached)
   } else {
-    currentValue.value = null
     ticketInput.value?.toggleLoading(true)
   }
 

@@ -15,7 +15,7 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
       params: {
         page: { size: 1000 },
         filter: params,
-        include: 'activities.events.source,activities.events.eventType'
+        include: 'activities.events.source,activities.events.eventType,ticket'
       }
     })
 
@@ -23,14 +23,17 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
     const rawEvents = collect(response.included).where('type', 'events')
     const rawEventTypes = collect(response.included).where('type', 'eventTypes')
     const rawSources = collect(response.included).where('type', 'sources')
+    const rawTickets = collect(response.included).where('type', 'tickets')
     const activities = getTransformedActivities(rawActivities, rawEvents, rawEventTypes, rawSources)
 
     const newSuggestions = collect(response.data).transform((suggestion) => {
       const activityIds = collect(suggestion.relationships.activities.data).pluck('id')
+      const ticket = rawTickets.firstWhere('id', suggestion.relationships.ticket?.data?.id)
       return {
         id: suggestion.id,
         ...suggestion.attributes,
         date: suggestion.attributes.date,
+        ticket: ticket ? { id: ticket.id, ...ticket.attributes } : null,
         activities: activities.whereIn('id', activityIds.all())
       }
     })
