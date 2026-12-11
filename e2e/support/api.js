@@ -88,6 +88,7 @@ export const test = base.extend({
 
     await use(api)
 
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
     expect(api.unmockedCalls, 'the app called the api without a mocked response').toEqual([])
   }
 })

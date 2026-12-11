@@ -45,7 +45,8 @@ test('waits for the ticket lookup before saving a suggestion that only knows its
   await page.locator('form').getByRole('button', { name: 'Add activity' }).click()
   ticketLookup.resolve()
 
-  await expect.poll(() => api.callsTo('POST /entries')).toHaveLength(1)
+  await expect(page.locator('#ticketInput')).toBeHidden()
+  expect(api.callsTo('POST /entries')).toHaveLength(1)
   expect(api.callsTo('POST /entries')[0].body.data.attributes).toMatchObject({
     entrySuggestionId: '50',
     ticketId: '10042',
@@ -69,7 +70,9 @@ test('does not give a suggestion the ticket of another suggestion', async ({ pag
   api.respond('GET /tickets', { data: [] })
 
   await page.goto('/?date=2026-12-10')
-  await page.locator('.activity-card', { hasText: 'Reviewed the invoices' }).locator('.w-8.h-8 > div').click()
+  const card = page.locator('.activity-card', { hasText: 'TIC-12' })
+  await expect(card).toContainText('Reviewed the invoices')
+  await card.locator('.w-8.h-8 > div').click()
 
   await expect(page.locator('#ticketInput .vs__selected')).toHaveText('TIC-12')
 })
