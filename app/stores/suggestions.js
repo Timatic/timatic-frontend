@@ -28,7 +28,8 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
 
     const newSuggestions = collect(response.data).transform((suggestion) => {
       const activityIds = collect(suggestion.relationships.activities.data).pluck('id')
-      const ticket = rawTickets.firstWhere('id', suggestion.relationships.ticket?.data?.id)
+      const ticketId = suggestion.relationships.ticket?.data?.id
+      const ticket = ticketId ? rawTickets.firstWhere('id', ticketId) : null
       return {
         id: suggestion.id,
         ...suggestion.attributes,
