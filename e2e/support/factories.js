@@ -1,0 +1,57 @@
+export function entrySuggestion ({ id, attributes = {}, activityIds, ticketId = null }) {
+  return {
+    id,
+    type: 'entrySuggestions',
+    attributes: {
+      ticketId: null,
+      ticketNumber: null,
+      ticketType: null,
+      customerId: '7',
+      userId: '1',
+      date: '2026-12-10',
+      budgetId: null,
+      minutesSpent: 30,
+      ...attributes
+    },
+    relationships: {
+      activities: { data: activityIds.map(activityId => ({ id: activityId, type: 'activities' })) },
+      ticket: { data: ticketId ? { id: ticketId, type: 'tickets' } : null }
+    }
+  }
+}
+
+export function activity ({ id, attributes = {} }) {
+  return {
+    id,
+    type: 'activities',
+    attributes: {
+      sourceId: 'claude_code',
+      customerId: '7',
+      ticketId: null,
+      startedAt: '2026-12-10T09:00:00+01:00',
+      endedAt: '2026-12-10T09:30:00+01:00',
+      title: 'Worked on the login page',
+      description: 'Worked on the login page',
+      isInternal: true,
+      ...attributes
+    },
+    relationships: { events: { data: [] } }
+  }
+}
+
+export function ticket ({ id, attributes = {} }) {
+  return {
+    id,
+    type: 'tickets',
+    attributes: {
+      number: 'TIC-9',
+      title: 'Login fails on Safari',
+      createdAt: '2026-09-01T10:00:00.000000Z',
+      closedAt: null,
+      url: 'https://tickets.example/TIC-9',
+      customerId: null,
+      budgetId: null,
+      ...attributes
+    }
+  }
+}
