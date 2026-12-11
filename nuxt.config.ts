@@ -55,7 +55,10 @@ export default defineNuxtConfig({
     restructureDir: '',
     langDir: 'app/assets/lang/',
     lazy: true,
-    defaultLocale: 'en'
+    defaultLocale: 'en',
+    bundle: {
+      optimizeTranslationDirective: false
+    }
   },
 
   vite: {
