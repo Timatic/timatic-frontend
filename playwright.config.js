@@ -1,13 +1,14 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 3123
+const isCI = !!process.env.CI
 
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  forbidOnly: isCI,
+  retries: isCI ? 1 : 0,
+  reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'en-US',
@@ -15,10 +16,10 @@ export default defineConfig({
     trace: 'retain-on-failure'
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } }
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: isCI ? 'chrome' : undefined } }
   ],
   webServer: {
-    command: `npx nuxt dev --port ${PORT}`,
+    command: isCI ? `npm run build && npx nuxt preview --port ${PORT}` : `npx nuxt dev --port ${PORT}`,
     url: `http://localhost:${PORT}/health`,
     reuseExistingServer: false,
     timeout: 180_000

@@ -19,14 +19,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install the browser
-        run: npx playwright install --with-deps --only-shell chromium
-
       - name: Run the end-to-end tests
         run: npm run test:e2e
 
       - name: Upload the report
-        if: failure()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
