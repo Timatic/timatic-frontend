@@ -17,7 +17,10 @@ test('shows the title and link of the ticket while the ticket system has not ans
   api.respond('GET /tickets/10042/timeline', { data: [] })
 
   await page.goto('/?date=2026-12-10')
-  await page.locator('.activity-card', { hasText: 'Login fails on Safari' }).locator('.w-8.h-8 > div').click()
+  const card = page.locator('.activity-card', { hasText: 'TIC-9' })
+  await expect(card).toContainText('Worked on the login page')
+  await expect(card).not.toContainText('Login fails on Safari')
+  await card.locator('.w-8.h-8 > div').click()
 
   await expect(page.locator('#ticketInput .vs__selected')).toHaveText('TIC-9 Login fails on Safari')
   await expect(page.locator('.modal a[href="https://tickets.example/TIC-9"]')).toBeVisible()
