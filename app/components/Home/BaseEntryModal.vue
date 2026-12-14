@@ -58,10 +58,10 @@
               </template>
             </VDropdown>
           </div>
-          <div v-if="timeBlocks" class="text-sm text-filter-text leading-5">
-            <p>{{ $t('savedAsEntries', timeBlocks.length) }}</p>
-            <p v-for="block in timeBlocks" :key="block.startedAt.valueOf()">
-              {{ block.startedAt.format('HH:mm') }} - {{ block.endedAt.format('HH:mm') }}
+          <div v-if="activities" class="text-sm text-filter-text leading-5">
+            <p>{{ $t('savedAsEntries', activities.length) }}</p>
+            <p v-for="activity in activities" :key="activity.id">
+              {{ activity.startedAt.format('HH:mm') }} - {{ activity.endedAt.format('HH:mm') }}
             </p>
           </div>
           <div v-show="!activities" class="flex items-center">
@@ -143,6 +143,7 @@
           <div class="leading-5 font-roboto">
             <VeeField v-slot="{ errors }" name="ticket" :rules="ticketIsOptional ? '' : 'required'" :model-value="parameters.ticket">
               <ticket-select
+                ref="ticketField"
                 v-model="parameters.ticket"
                 :customer="customerNotSelected ? null : parameters.customer"
                 :classes="errors.length > 0 ? 'is-invalid' : null"
@@ -234,7 +235,7 @@
           </div>
         </div>
         <div class="description">
-          <VeeField v-slot="{ errors }" name="description" rules="required" :model-value="parameters.description">
+          <VeeField v-slot="{ errors }" name="description" :rules="descriptionIsOptional ? '' : 'required'" :model-value="parameters.description">
             <textarea
               id="description"
               v-model="parameters.description"
@@ -350,7 +351,7 @@
       </button>
     </template>
     <template #side-modal>
-      <client-communication-modal :ticket="parameters.ticket" :date-time="endMoment" :class="showDateInput ? 'high' : '' " />
+      <ticket-timeline-modal :ticket="parameters.ticket" :date-time="endMoment" :class="showDateInput ? 'high' : '' " />
     </template>
   </base-modal>
 </template>
@@ -365,14 +366,16 @@ import TicketSelect from '../FormElements/TicketSelect.vue'
 import CustomerSelect from '../FormElements/CustomerSelect.vue'
 import BudgetSelect from '../FormElements/BudgetSelect.vue'
 import BaseModal from '../BaseModal.vue'
-import ClientCommunicationModal from './ClientCommunicationModal.vue'
+import TicketTimelineModal from './TicketTimelineModal.vue'
 import LinkIcon from '~/assets/svg/external-link.svg'
 import InfoIcon from '~/assets/svg/info.svg'
 import CloseIcon from '~/assets/svg/close.svg'
 import { useEntriesStore } from '~/stores/entries'
 import { useBudgetTypesStore } from '~/stores/budgetTypes'
+import { useBudgetsStore } from '~/stores/budgets'
 import { useUsersStore } from '~/stores/users'
 import { useCustomersStore } from '~/stores/customers'
+import { useSettingsStore } from '~/stores/settings'
 
 defineRule('duration', (value) => {
   const duration = moment.duration(value)
@@ -399,7 +402,10 @@ const props = defineProps({
   timeStart: { default: null, type: String },
   timeEnd: { default: null, type: String },
   customer: { default: null, type: Object },
+  ticketId: { default: null, type: String },
   ticketNumber: { default: null, type: String },
+  ticketTitle: { default: null, type: String },
+  ticketUrl: { default: null, type: String },
   description: { default: null, type: String },
   budget: { default: null, type: Object },
   overtime: { default: null, type: Boolean },
@@ -410,18 +416,19 @@ const props = defineProps({
   suggestionId: { default: null, type: String },
   userId: { default: null, type: String },
   activities: { default: null, type: Array },
-  minutesSpent: { default: null, type: Number },
-  timeBlocks: { default: null, type: Array }
+  minutesSpent: { default: null, type: Number }
 })
 
 const emit = defineEmits(['closeModal', 'entrySaved'])
 
 const entriesStore = useEntriesStore()
 const budgetTypesStore = useBudgetTypesStore()
+const budgetsStore = useBudgetsStore()
 const usersStore = useUsersStore()
 const customersStore = useCustomersStore()
 
 const durationValidator = ref(null)
+const ticketField = ref(null)
 const parameters = ref({
   date: '',
   timeStart: '',
@@ -438,9 +445,11 @@ const parameters = ref({
 const duration = ref('')
 const error = ref(null)
 const editOvertime = ref(false)
+let isSubmitting = false
 
 const stackedDuration = computed(() => props.activities && durationLabel(props.minutesSpent))
 const customerNotSelected = computed(() => parameters.value.customer === null)
+const ticketIsIncomplete = computed(() => !!parameters.value.ticket && !(parameters.value.ticket.id && parameters.value.ticket.title))
 const settlementIsInternal = computed(() => parameters.value.settlement === 'internal')
 const customerIsOwnOrganisation = computed(() => parameters.value.customer?.isOwnOrganization === true)
 
@@ -483,6 +492,9 @@ const ticketIsOptional = computed(() => {
   return customerIsOwnOrganisation.value || settlementIsInternal.value
 })
 
+const settingsStore = useSettingsStore()
+const descriptionIsOptional = computed(() => settingsStore.settings.descriptionIsOptionalWithTicket && !!parameters.value.ticket)
+
 const descriptionPlaceholder = computed(() => {
   if (!customerIsOwnOrganisation.value) {
     if (settlementIsInternal.value) return ''
@@ -510,6 +522,17 @@ watch(() => parameters.value.customer, () => {
   }
 })
 
+// The initial ticket of a saved entry or suggestion keeps its own settlement
+watch(() => parameters.value.ticket, (ticket) => {
+  if (!ticket?.budgetId || ticket.number === props.ticketNumber || customerNotSelected.value) return
+
+  const mappedBudget = budgetsStore.getActiveBudgetsFromCustomer(parameters.value.customer.id).firstWhere('id', String(ticket.budgetId))
+  if (mappedBudget) {
+    parameters.value.settlement = 'paid'
+    parameters.value.budget = mappedBudget
+  }
+})
+
 watch(() => props.customer, (newCustomer) => {
   parameters.value.customer = newCustomer
   nextTick(() => {
@@ -531,6 +554,16 @@ parameters.value.date = props.date.format('DD-MM-YYYY')
 if (props.timeStart) parameters.value.timeStart = props.timeStart
 if (props.timeEnd) parameters.value.timeEnd = props.timeEnd
 if (props.customer) parameters.value.customer = props.customer
+if (props.ticketNumber) {
+  parameters.value.ticket = {
+    id: props.ticketId ?? undefined,
+    number: props.ticketNumber,
+    title: props.ticketTitle ?? undefined,
+    url: props.ticketUrl ?? undefined,
+    label: [props.ticketNumber, props.ticketTitle].filter(Boolean).join(' '),
+    type: 'ticket'
+  }
+}
 if (props.description) parameters.value.description = props.description
 if (props.overtime) parameters.value.overtime = props.overtime
 if (props.chargeCustomer) parameters.value.chargeCustomer = props.chargeCustomer
@@ -551,6 +584,22 @@ function calculateDuration () {
 }
 
 async function submit () {
+  if (isSubmitting) return
+  isSubmitting = true
+
+  try {
+    await saveEntries()
+  } finally {
+    isSubmitting = false
+  }
+}
+
+async function saveEntries () {
+  if (ticketIsIncomplete.value) {
+    await ticketField.value.whenTicketNumberIsLookedUp()
+    await nextTick()
+  }
+
   const entryFields = {
     ...parameters.value,
     type: 'regular',
@@ -558,7 +607,7 @@ async function submit () {
     endedAt: endMoment.value
   }
 
-  if (editOvertime.value && !props.timeBlocks) {
+  if (editOvertime.value && !props.activities) {
     const [startHour, startMinute] = parameters.value.customOvertimeHours.start.split(':')
     const startOvertime = startMoment.value.clone().startOf('day').add(startHour, 'hours').add(startMinute, 'minutes')
 
@@ -577,12 +626,12 @@ async function submit () {
     entryFields.suggestionId = props.suggestionId
   }
 
-  const timeRanges = props.timeBlocks
-    ? props.timeBlocks.map(block => ({ startedAt: onEntryDate(block.startedAt), endedAt: onEntryDate(block.endedAt) }))
+  const timeRanges = props.activities
+    ? props.activities.map(activity => ({ startedAt: onEntryDate(activity.startedAt), endedAt: onEntryDate(activity.endedAt) }))
     : [{ startedAt: startMoment.value, endedAt: endMoment.value }]
 
   try {
-    // ponytail: saved one by one, so a failure halfway leaves the earlier blocks saved; a bulk endpoint would make it atomic
+    // ponytail: saved one by one, so a failure halfway leaves the earlier entries saved; a bulk endpoint would make it atomic
     for (const timeRange of timeRanges) {
       await entriesStore.save({ ...entryFields, ...timeRange })
     }

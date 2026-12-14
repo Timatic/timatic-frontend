@@ -14,7 +14,7 @@
     >
       <template #option="option">
         <span class="mr-5">{{ option.createdAt }}</span>
-        <span class="mr-5">{{ option.key }}</span>
+        <span class="mr-5">{{ option.number }}</span>
         <span>{{ option.title }}</span>
       </template>
       <template #no-options>
@@ -66,11 +66,12 @@ const { t } = useI18n()
 const customersStore = useCustomersStore()
 
 const ticketInput = ref(null)
-const currentValue = ref('')
+const currentValue = ref(props.modelValue)
 const tickets = ref(collect())
 const ticketsLoaded = ref(false)
+let ticketNumberLookup = Promise.resolve()
 
-const options = computed(() => tickets.value.sortByDesc('key').all())
+const options = computed(() => tickets.value.sortByDesc('number').all())
 
 watch(currentValue, (val) => {
   emit('update:modelValue', val)
@@ -79,8 +80,9 @@ watch(currentValue, (val) => {
 watch(() => props.customer, async (val) => {
   if (val) {
     tickets.value = collect()
+    currentValue.value = null
     await fetchTickets()
-    selectOnTicketNumber()
+    ticketNumberLookup = selectOnTicketNumber()
   }
 })
 
@@ -88,18 +90,21 @@ watch(() => props.modelValue, (newVal) => {
   currentValue.value = newVal
 })
 
-onMounted(async () => {
+onMounted(() => {
   if (props.customer) {
-    currentValue.value = null
-    await fetchTickets()
-    selectOnTicketNumber()
+    fetchTickets()
+    ticketNumberLookup = selectOnTicketNumber()
   }
 })
 
+defineExpose({ whenTicketNumberIsLookedUp: () => ticketNumberLookup })
+
 function selectOnTicketNumber () {
-  if (!props.ticketNumber) return
-  fetchTickets(props.ticketNumber).then(() => {
-    currentValue.value = tickets.value.where('key', props.ticketNumber).first()
+  if (!props.ticketNumber) return Promise.resolve()
+  return fetchTickets(props.ticketNumber).then(() => {
+    const ticket = tickets.value.firstWhere('number', props.ticketNumber)
+    const selectionIsUntouched = !currentValue.value || currentValue.value.number === props.ticketNumber
+    if (ticket && selectionIsUntouched) currentValue.value = ticket
   })
 }
 
@@ -108,10 +113,9 @@ function fetchTickets (search = null, loading = null) {
 
   if (isSearch) {
     if (search.length < 3) return Promise.resolve()
-    const cached = tickets.value.where('key', search).first()
+    const cached = tickets.value.where('number', search).first()
     if (cached) return Promise.resolve(cached)
   } else {
-    currentValue.value = null
     ticketInput.value?.toggleLoading(true)
   }
 
@@ -139,10 +143,11 @@ function fetchTickets (search = null, loading = null) {
           id: ticket.id,
           createdAt: moment(ticket.attributes.createdAt).format('DD-MM-YYYY'),
           title: ticket.attributes.title,
-          key: ticket.attributes.key,
-          label: ticket.attributes.key + ' ' + ticket.attributes.title,
+          number: ticket.attributes.number,
+          label: ticket.attributes.number + ' ' + ticket.attributes.title,
           type: 'ticket',
-          url: ticket.attributes.url
+          url: ticket.attributes.url,
+          budgetId: ticket.attributes.budgetId
         }))
       tickets.value = tickets.value.merge(newTickets.all())
 

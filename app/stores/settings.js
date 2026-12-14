@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { getTimaticApi } from '~/utils/timaticApi'
 
 export const useSettingsStore = defineStore('settings', () => {
-  const settings = ref({ defaultHourlyRate: null })
+  const settings = ref({ defaultHourlyRate: null, descriptionIsOptionalWithTicket: false })
 
   async function fetch () {
     const response = await getTimaticApi().$get('settings')

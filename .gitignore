@@ -76,6 +76,10 @@ dist
 # Serverless directories
 .serverless
 
+# Playwright
+test-results
+playwright-report
+
 # IDE / Editor
 .idea
 

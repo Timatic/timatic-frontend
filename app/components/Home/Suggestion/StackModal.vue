@@ -13,6 +13,7 @@
         :suggestion="suggestion"
         :is-inside-modal="true"
         @close-modal="$emit('closeModal', true)"
+        @modal="$emit('modal', $event)"
       />
       <activity
         v-for="activity in activities"
@@ -35,7 +36,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['closeModal'])
+const emit = defineEmits(['closeModal', 'modal'])
 
 const activities = computed(() => props.suggestion.activities.sortBy('startedAt').all())
 

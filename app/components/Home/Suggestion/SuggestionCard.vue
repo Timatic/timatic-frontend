@@ -45,6 +45,12 @@
             {{ title }}
           </p>
         </div>
+        <p v-if="repositories.length" class="text-filter-text text-sm leading-5">
+          {{ repositories.slice(0, 2).join(', ') }}
+          <template v-if="repositories.length > 2">
+            {{ $t('moreCount', { count: repositories.length - 2 }) }}
+          </template>
+        </p>
         <div v-if="suggestion.customerId !== null" class="flex my-1">
           <div class="rounded-full flex justify-start px-2 py-1 my-1 bar-gradient">
             <ContactIcon />
@@ -83,6 +89,7 @@
               :src="source.iconUrl"
               :alt="source.sourceId"
               style="height:20px"
+              class="stacked-source-icon"
               :class="{'-mt-1': index > 0}"
             >
           </div>
@@ -98,6 +105,7 @@
       v-if="showStackModal && !isInsideModal"
       :suggestion="suggestion"
       @close-modal="showStackModal=false"
+      @modal="showStackModal=false; emit('modal', $event)"
     />
   </div>
 </template>
@@ -142,8 +150,9 @@ const isStacked = computed(() => !hasOnlyOneActivity.value)
 const firstActivity = computed(() => props.suggestion.activities.first())
 // Events of other sources can underline an activity, so they count as sources of the stack too.
 const sources = computed(() => props.suggestion.activities.sortBy('startedAt').flatMap(activity => [activity, ...activity.events.all()]).unique('sourceId').all())
-const title = computed(() => props.suggestion.ticketTitle || firstActivity.value.title)
+const title = computed(() => props.suggestion.ticket?.title || firstActivity.value.title)
 const customer = computed(() => customersStore.getById(props.suggestion.customerId))
+const repositories = computed(() => props.suggestion.activities.flatMap(activity => activity.repositories).unique().all())
 const timeStart = computed(() => firstActivity.value.startedAt.format('HH:mm'))
 const timeEnd = computed(() => firstActivity.value.endedAt.format('HH:mm'))
 const duration = computed(() => durationLabel(props.suggestion.minutesSpent))
@@ -195,6 +204,11 @@ function deleteSuggestion () {
 
 .activity-card:hover .delete-suggestion{
   opacity: 1;
+}
+
+/* drop-shadow follows each icon's own shape, so square and round icons both get a white outline */
+.stacked-source-icon {
+  filter: drop-shadow(1px 0 0 white) drop-shadow(-1px 0 0 white) drop-shadow(0 1px 0 white) drop-shadow(0 -1px 0 white);
 }
 
 .stack-tile {

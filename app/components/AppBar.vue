@@ -84,12 +84,14 @@
         </VMenu>
       </div>
     </div>
+    <component :is="notice" v-for="(notice, index) in extensions.appBarNotices" :key="index" />
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter, useRoute } from '#app'
+import { useExtensions } from '~/utils/extensions'
 import { initials } from '~/utils/filters'
 import CogIcon from '~/assets/svg/cog.svg'
 import { useAuthStore } from '~/stores/auth'
@@ -99,6 +101,7 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const usersStore = useUsersStore()
+const extensions = useExtensions()
 
 const position = ref('')
 

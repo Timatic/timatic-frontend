@@ -3,7 +3,7 @@
     <app-bar />
     <div class="bg-background">
       <div class="min-h-screen flex px-8 pt-8 text-page-title page-margins page-width h-activity-body overflow-hidden">
-        <div class="w-col-sm pt-4">
+        <div class="w-col-sm pt-4 relative">
           <div class="flex justify-start">
             <h3 class="text-2xl leading-6 pb-2 font-bold">
               {{ $t('suggestedActivities') }}
@@ -25,13 +25,19 @@
               <div v-for="suggestion in visibleSuggestions" :key="suggestion.id" class="suggestions-item">
                 <suggestion-card :suggestion="suggestion" @modal="showSuggestionModal" />
               </div>
-              <div v-if="visibleSuggestions.count() === 0" key="empty" class="mt-4">
-                <p>{{ $t('noFurtherSuggestions') }}</p>
-              </div>
             </transition-group>
           </div>
+          <template v-if="dayIsLoaded && visibleSuggestions.isEmpty()">
+            <empty-state
+              v-if="suggestionsHaveBeenApplied"
+              :icon="SuggestionsDoneIcon"
+              :text="$t(displayDateIsToday ? 'suggestionsCaughtUp' : 'suggestionsDone')"
+              class="absolute inset-0 pr-4"
+            />
+            <empty-state v-else :icon="NoSuggestionsIcon" :text="$t('noSuggestionsYet')" class="absolute inset-0 pr-4" />
+          </template>
         </div>
-        <div class="w-col-lg pl-8 z-0">
+        <div class="w-col-lg pl-8 z-0 flex flex-col relative">
           <div class="flex pl-65 justify-between items-center mb-4">
             <div class="w-1/3">
               <h3 class="text-2xl leading-7 font-body font-bold text-page-title">
@@ -60,17 +66,31 @@
               </button>
             </div>
           </div>
-          <div class="pt-4 h-81">
+          <div class="flex justify-end gap-4 pt-4 text-sm">
+            <button
+              v-for="view in ['list', 'calendar']"
+              :key="view"
+              :class="entriesView === view ? 'font-bold text-page-title' : 'text-label'"
+              @click="entriesView = view"
+            >
+              {{ $t(view + 'View') }}
+            </button>
+          </div>
+          <div v-if="entriesView === 'list'" class="pt-2 pb-8 pl-65 flex-1 min-h-0 overflow-auto">
+            <entry-blocks :entries="entriesForDisplayDate" @open="showUpdateEntryModal" />
+          </div>
+          <div v-else class="pt-2 h-81">
             <div id="calendar-container" class="h-full">
+              <!-- vue-cal only loads its drag module on mount, so remount when the lock flips -->
               <vue-cal
-                :key="reload"
+                :key="calendarKey"
                 active-view="day"
                 :disable-views="['years', 'year', 'month', 'week']"
                 hide-view-selector
                 hide-title-bar
                 :selected-date="displayDate.format('YYYY-MM-DD')"
                 :events="calendarEvents"
-                :editable-events="{ title: false, drag: false, resize: false, delete: false, create: !displayDateIsLocked }"
+                :editable-events="{ title: false, drag: !displayDateIsLocked, resize: !displayDateIsLocked, delete: false, create: !displayDateIsLocked }"
                 :drag-to-create-threshold="15"
                 :snap-to-time="15"
                 :on-event-create="onCalendarEventCreate"
@@ -78,11 +98,17 @@
                 :time-step="30"
                 :time-cell-height="50"
                 @event-drag-create="openEventCreateModalFromCalendar"
-                @event-duration-change="onEventDurationChange"
-                @event-drop="onEventMoved"
+                @event-duration-change="updateEntryTimes($event.event)"
+                @event-drop="updateEntryTimes($event.event)"
               />
             </div>
           </div>
+          <empty-state
+            v-if="entriesView === 'list' && dayIsLoaded && entriesForDisplayDate.isEmpty()"
+            :icon="EmptyTimesheetIcon"
+            :text="$t('noEntriesYet')"
+            class="absolute inset-y-0 right-0 left-8 pl-65"
+          />
         </div>
       </div>
     </div>
@@ -123,7 +149,12 @@ import { useSuggestionsStore } from '~/stores/suggestions'
 import { useEntriesStore } from '~/stores/entries'
 import { useUsersStore } from '~/stores/users'
 import { getTimaticApi } from '~/utils/timaticApi'
+import { useI18n } from 'vue-i18n'
+import { useToast } from 'vue-toast-notification'
 import PlusIcon from '~/assets/svg/plus.svg'
+import EmptyTimesheetIcon from '~/assets/svg/empty-timesheet.svg'
+import NoSuggestionsIcon from '~/assets/svg/no-suggestions.svg'
+import SuggestionsDoneIcon from '~/assets/svg/suggestions-done.svg'
 
 useHead({ title: 'Activity - Timatic' })
 
@@ -134,6 +165,8 @@ const customersStore = useCustomersStore()
 const suggestionsStore = useSuggestionsStore()
 const entriesStore = useEntriesStore()
 const usersStore = useUsersStore()
+const { t } = useI18n()
+const toast = useToast()
 
 const rootEl = ref(null)
 const datepicker = ref(null)
@@ -144,8 +177,14 @@ const selectedSuggestion = ref(null)
 const calendarEventDeleteFunction = ref(null)
 const calendarEvent = ref(null)
 const integrations = ref([])
+const loadedDate = ref(null)
 
 const displayDate = ref(moment().startOf('day'))
+const entriesView = ref(localStorage.getItem('entriesView') || 'list')
+watch(entriesView, (view) => {
+  localStorage.setItem('entriesView', view)
+  scrollCalendarToWorkday()
+})
 
 // Initialise from query param (replaces created())
 if (route.query.date) {
@@ -154,6 +193,7 @@ if (route.query.date) {
 
 const longDisplayDate = computed(() => displayDate.value.format('dddd D MMMM'))
 const shortDisplayDate = computed(() => displayDate.value.format('YYYY-MM-DD'))
+const displayDateIsToday = computed(() => displayDate.value.isSame(moment(), 'day'))
 
 const entriesForDisplayDate = computed(() => {
   const startedAt = displayDate.value.clone().endOf('day')
@@ -171,13 +211,17 @@ const calendarEvents = computed(() => {
   return entriesForDisplayDate.value.map((entry) => {
     let customer = customersStore.collection.first(customer => customer.id === entry.customerId)
     if (!customer) { customer = { name: 'loading...', color: 'grey' } }
+    const hasOvertime = Boolean(entry.personalOvertime || entry.customerOvertime)
 
     return {
       start: entry.startedAt.format('YYYY-MM-DD HH:mm'),
       end: entry.endedAt.format('YYYY-MM-DD HH:mm'),
-      content: customer.name + ' - ' + entry.description,
+      content: customer.name + ' - ' + (entry.ticketNumber ? [entry.ticketNumber, entry.ticketTitle].filter(Boolean).join(' ') : entry.description),
       class: 'bg-' + customer.color,
-      id: entry.id
+      id: entry.id,
+      // Moving an entry with overtime needs a new overtime window, which only the modal asks for
+      draggable: !hasOvertime,
+      resizable: !hasOvertime
     }
   }).all()
 })
@@ -187,11 +231,23 @@ const visibleSuggestions = computed(() => suggestionsStore.collection
   .sortBy(suggestion => suggestion.activities.first().startedAt)
 )
 
+const dayIsLoaded = computed(() => loadedDate.value === shortDisplayDate.value)
+
+const suggestionsHaveBeenApplied = computed(() => entriesForDisplayDate.value.contains(entry => entry.isBasedOnSuggestion))
+
 const activeIntegrationCount = computed(() => integrations.value.filter(integration => integration.isActive).length)
 
 const displayDateIsLocked = computed(() =>
   displayDate.value.isBefore(moment(usersStore.entryLockDate))
 )
+
+const calendarKey = computed(() => `${reload.value}-${displayDateIsLocked.value}`)
+
+watch(calendarKey, () => {
+  if (!calendarScrollElement()) { return }
+  const scrollTop = calendarScrollElement().scrollTop
+  nextTick(() => { calendarScrollElement().scrollTop = scrollTop })
+})
 
 watch(() => usersStore.getCurrentUser, () => loadEntriesAndSuggestions())
 
@@ -209,11 +265,18 @@ onMounted(() => {
     console.error('Error loading integrations:', err)
   })
 
-  nextTick(() => {
-    const selector = '#calendar-container .vuecal__body > div > div'
-    rootEl.value.querySelector(selector).scrollTop = 8 * 2 * 50
-  })
+  scrollCalendarToWorkday()
 })
+
+function calendarScrollElement () {
+  return rootEl.value.querySelector('#calendar-container .vuecal__body > div > div')
+}
+
+function scrollCalendarToWorkday () {
+  nextTick(() => {
+    if (calendarScrollElement()) { calendarScrollElement().scrollTop = 8 * 2 * 50 }
+  })
+}
 
 function onCalendarEventCreate (event, deleteFunction) {
   calendarEventDeleteFunction.value = deleteFunction
@@ -226,12 +289,15 @@ function openEventCreateModalFromCalendar () {
   calendarEventDeleteFunction.value()
 }
 
-function onEventDurationChange (event) {
-  entriesStore.updateStartEnd(event.event)
-}
-
-function onEventMoved (event) {
-  entriesStore.updateStartEnd(event.event)
+async function updateEntryTimes (event) {
+  try {
+    await entriesStore.updateStartEnd(event)
+  } catch (err) {
+    console.error('Error updating entry times:', err)
+    toast.error(t('entryTimesNotSaved'))
+    // vue-cal keeps its own moved copy, so remount it to snap back to the stored times
+    reload.value++
+  }
 }
 
 function showSuggestionModal (activity) {
@@ -248,8 +314,10 @@ function showUpdateEntryModal (event) {
 function loadEntriesAndSuggestions () {
   if (usersStore.getCurrentUser.id) {
     const date = displayDate.value.clone().format('YYYY-MM-DD')
-    entriesStore.fetch({ date: displayDate.value })
-    suggestionsStore.fetch({ date: { gte: date, lte: date } })
+    Promise.all([
+      entriesStore.fetch({ date: displayDate.value }),
+      suggestionsStore.fetch({ date: { gte: date, lte: date } })
+    ]).then(() => { loadedDate.value = date })
   }
 }
 
@@ -257,7 +325,7 @@ function onEntrySaved (entry) {
   const [hour, minutes] = entry.timeStart.split(':')
   const nthChild = hour * 2 + (minutes > 30 ? 1 : 0)
   rootEl.value.querySelector(`.vuecal__time-cell:nth-child(${nthChild || 1})`)
-    .scrollIntoView({ behavior: 'smooth', block: 'center' })
+    ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
   datepicker.value.loadProgressAndSuggestions()
 }

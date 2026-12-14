@@ -1,12 +1,13 @@
 import axios from 'axios'
 import * as qs from 'qs'
 import { readToken } from '~/utils/tokenStorage'
+import { useExtensions } from '~/utils/extensions'
 
 let _instance = null
 let _shareToken = null
 
 /**
- * A visitor of a budget's share link reads the api with its token instead of an account.
+ * A visitor of a customer's share link reads the api with its token instead of an account.
  */
 export function setShareToken (token) {
   _shareToken = token
@@ -48,7 +49,10 @@ export function getTimaticApi () {
 
   instance.interceptors.response.use(
     response => response,
-    (error) => {
+    async (error) => {
+      for (const handler of useExtensions().apiErrorHandlers) {
+        await handler(error)
+      }
       if (error.response?.status === 401 && !_shareToken) {
         return import('~/stores/auth')
           .then(({ useAuthStore }) => useAuthStore().reauthenticate(window.location.pathname + window.location.search))

@@ -9,6 +9,7 @@
     "preview": "nuxt preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "test:e2e": "playwright test",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
@@ -38,6 +39,7 @@
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
     "@nuxtjs/tailwindcss": "^6.0.0",
+    "@playwright/test": "^1.66.0",
     "eslint": "^10.16.0",
     "typescript": "^5.9.3",
     "vite-svg-loader": "^5.1.0"
