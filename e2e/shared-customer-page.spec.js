@@ -45,7 +45,8 @@ test('shows every shared budget of the customer, reading the api with the token 
   api.respond('GET /budgets', {
     data: [
       budget({ id: '11', budgetTypeId: 'support', renewalFrequency: 'monthly' }),
-      budget({ id: '12', budgetTypeId: 'project', renewalFrequency: null })
+      budget({ id: '12', budgetTypeId: 'project', renewalFrequency: null }),
+      budget({ id: '13', budgetTypeId: 'project', renewalFrequency: null })
     ],
     included: [
       { id: '7', type: 'customers', attributes: { name: 'Acme' } },
@@ -55,14 +56,21 @@ test('shows every shared budget of the customer, reading the api with the token 
   })
   api.respond('GET /budgets/11/periods', { data: [period({ id: '11-2026-12', budgetTitle: 'Website support' })] })
   api.respond('GET /budgets/12/periods', { data: [period({ id: '12-2026', budgetTitle: 'New webshop' })] })
+  api.respond('GET /budgets/13/periods', { data: [period({ id: '13-2026', budgetTitle: 'Accessibility audit' })] })
   api.respond('GET /budget-time-spent-totals/', { data: [] })
 
   await page.goto('/shared-customers/7#secret-token')
 
   await expect(page.getByText('Website support', { exact: true })).toBeVisible()
   await expect(page.getByText('New webshop', { exact: true })).toBeVisible()
-  await expect(page.getByText('Acme')).toHaveCount(2)
-  await expect.poll(() => api.callsTo('GET /budget-time-spent-totals/').length).toBe(1)
+  await expect(page.getByText('Accessibility audit', { exact: true })).toBeVisible()
+  await expect(page.getByText('Acme')).toHaveCount(3)
+  await expect.poll(() => api.callsTo('GET /budget-time-spent-totals/').length).toBe(2)
+  // Chart.js styles the canvas it draws on, so each one-time budget must have drawn on its own
+  for (const canvas of await page.locator('canvas').all()) {
+    await expect(canvas).toHaveAttribute('style', /box-sizing/)
+  }
+  await expect(page.locator('canvas')).toHaveCount(2)
   for (const { call, headers } of api.calls) {
     expect(headers['x-share-token'], call).toBe('secret-token')
     expect(headers.authorization, call).toBeUndefined()
