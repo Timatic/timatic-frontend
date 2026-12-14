@@ -34,7 +34,7 @@ export function getTimaticApi () {
 
   instance.interceptors.request.use((config) => {
     if (_shareToken) {
-      config.headers['X-Share-Token'] = _shareToken
+      config.headers.Authorization = 'ShareToken ' + _shareToken
       return config
     }
 

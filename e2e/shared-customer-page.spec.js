@@ -40,7 +40,7 @@ function period ({ id, budgetTitle }) {
   }
 }
 
-test('shows every shared budget of the customer, reading the api with the token from the link', async ({ page, api }) => {
+test('shows every shared budget of the customer, reading the api with the token from the link instead of the account token', async ({ page, api }) => {
   await page.clock.setFixedTime(new Date('2026-12-10T15:00:00+01:00'))
   api.respond('GET /budgets', {
     data: [
@@ -72,7 +72,6 @@ test('shows every shared budget of the customer, reading the api with the token 
   }
   await expect(page.locator('canvas')).toHaveCount(2)
   for (const { call, headers } of api.calls) {
-    expect(headers['x-share-token'], call).toBe('secret-token')
-    expect(headers.authorization, call).toBeUndefined()
+    expect(headers.authorization, call).toBe('ShareToken secret-token')
   }
 })
