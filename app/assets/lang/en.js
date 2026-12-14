@@ -260,7 +260,7 @@ export default {
     revokeConfirm: 'Revoke the link? The customer can no longer open it.',
     revoked: 'Link revoked'
   },
-  sharedCustomer: {
+  budgetPortal: {
     invalidLink: 'This link is no longer valid.',
     loadFailed: 'The budgets could not be loaded. Please try again later.',
     noBudgets: 'There are no budgets to show.'

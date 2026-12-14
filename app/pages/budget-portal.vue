@@ -5,7 +5,7 @@
     </div>
     <template v-else-if="budgets">
       <div v-if="budgets.length === 0" class="page-margins page-width text-page-title text-xl pt-8 px-8">
-        {{ $t('sharedCustomer.noBudgets') }}
+        {{ $t('budgetPortal.noBudgets') }}
       </div>
       <budget-detail
         v-for="budget in budgets"
@@ -41,7 +41,7 @@ onBeforeUnmount(() => setShareToken(null))
 
 onMounted(() => {
   if (!token) {
-    loadError.value = 'sharedCustomer.invalidLink'
+    loadError.value = 'budgetPortal.invalidLink'
     return
   }
 
@@ -59,6 +59,6 @@ onMounted(() => {
 })
 
 function showLoadError (error) {
-  loadError.value = error.response?.status === 401 ? 'sharedCustomer.invalidLink' : 'sharedCustomer.loadFailed'
+  loadError.value = error.response?.status === 401 ? 'budgetPortal.invalidLink' : 'budgetPortal.loadFailed'
 }
 </script>

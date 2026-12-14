@@ -59,7 +59,7 @@ test('shows every shared budget of the customer, reading the api with the token 
   api.respond('GET /budgets/13/periods', { data: [period({ id: '13-2026', budgetTitle: 'Accessibility audit' })] })
   api.respond('GET /budget-time-spent-totals/', { data: [] })
 
-  await page.goto('/shared-customers/7#secret-token')
+  await page.goto('/budget-portal#secret-token')
 
   await expect(page.getByText('Website support', { exact: true })).toBeVisible()
   await expect(page.getByText('New webshop', { exact: true })).toBeVisible()

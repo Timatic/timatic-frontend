@@ -18,7 +18,7 @@ test('creates a share link for a customer and lists the budgets it shows', async
   })
   api.respond('GET /tracked-domains', { data: [] })
   api.respond('POST /customers/7/share-link', {
-    data: { id: '7', type: 'customer-share-links', attributes: { token: 'secret-token', url: 'https://app.timatic.test/shared-customers/7#secret-token' } }
+    data: { id: '7', type: 'customer-share-links', attributes: { url: 'https://app.timatic.test/budget-portal#secret-token' } }
   })
 
   await page.goto('/customers/7')
@@ -27,6 +27,6 @@ test('creates a share link for a customer and lists the budgets it shows', async
   await expect(page.locator('.modal li')).toHaveText(['Website support'])
   await page.getByRole('button', { name: 'Create link' }).click()
 
-  await expect(page.locator('.modal input')).toHaveValue('https://app.timatic.test/shared-customers/7#secret-token')
+  await expect(page.locator('.modal input')).toHaveValue('https://app.timatic.test/budget-portal#secret-token')
   expect(api.callsTo('POST /customers/7/share-link')).toHaveLength(1)
 })
