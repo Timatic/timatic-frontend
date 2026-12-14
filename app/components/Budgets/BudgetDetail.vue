@@ -492,7 +492,7 @@ function onEventClick (params) {
 }
 
 function loadPeriods () {
-  if (!budget.value) return
+  if (!budget.value.id) return
   const api = getTimaticApi()
   return api.$get(`budgets/${budget.value.id}/periods`).then((response) => {
     periods.value = collect(response.data).transform((period) => {
