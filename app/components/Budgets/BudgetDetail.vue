@@ -1,10 +1,7 @@
 <template>
   <div class="font-body">
     <app-bar v-if="!isPublic" />
-    <div v-if="loadError" class="page-margins page-width text-page-title text-xl pt-8 px-8">
-      {{ $t(loadError) }}
-    </div>
-    <div v-else class="bg-background">
+    <div class="bg-background">
       <div class="page-margins page-width text-page-title pt-8 px-8">
         <div v-if="showCloseBudgetMessage" class="h-8 w-full bg-info text-center pt-1 text-white">
           {{ activePeriod.budgetTitle + ' ' + $t('budgetClosedConfirmation') }}
@@ -18,13 +15,6 @@
             </div>
           </div>
           <div v-if="!isPublic" id="action-buttons" class="flex-grow flex justify-end items-center">
-            <button
-              v-if="usersStore.canEditBudget"
-              class="border border-input-border py-2 px-5 rounded font-normal h-12 mr-4 text-action-button"
-              @click="shareBudgetModal = true"
-            >
-              {{ $t('shareLink.share') }}
-            </button>
             <a
               class="border border-input-border py-2 px-5 rounded font-normal h-12 leading-8 mr-4 text-action-button"
               :href="periodExportLink"
@@ -201,7 +191,7 @@
                 <div class="whitespace-pre-line">{{ activePeriod.budgetDescription }}</div>
               </div>
               <div v-if="budget.renewalFrequency === null" class="order-3 row-span-2">
-                <chart :budget="budget" @load-failed="showSharedLoadError" />
+                <chart :budget="budget" @load-failed="emitPublicLoadFailed" />
               </div>
             </div>
           </div>
@@ -237,54 +227,54 @@
             :style-class="'vgt-table' + (groupEnabled ? ' grouped' : '')"
             @row-click="onEventClick"
           >
-            <template #table-header-row="props">
+            <template #table-header-row="slot">
               <span class="label">
-                {{ props.row.label }}
+                {{ slot.row.label }}
               </span>
               <span class="total-time-spent">
-                {{ timeFormat(props.row.minutesSpent) }}
+                {{ timeFormat(slot.row.minutesSpent) }}
               </span>
             </template>
-            <template #table-column="props">
+            <template #table-column="slot">
               <div
                 class="font-rubik text-sm text-filter-text text-left font-normal"
-                :class="{'text-right' : props.column.field === 'minutesSpent'}"
+                :class="{'text-right' : slot.column.field === 'minutesSpent'}"
               >
-                {{ props.column.label }}
+                {{ slot.column.label }}
               </div>
             </template>
-            <template #table-row="props">
-              <div v-if="props.column.field === 'ticketNumber'">
-                {{ props.formattedRow[props.column.field] }}
-                <a v-if="props.row.ticketId" :href="props.row.ticketUrl" target="_blank">
+            <template #table-row="slot">
+              <div v-if="slot.column.field === 'ticketNumber'">
+                {{ slot.formattedRow[slot.column.field] }}
+                <a v-if="slot.row.ticketId" :href="slot.row.ticketUrl" target="_blank">
                   <LinkIcon class="font-normal text-action-button cursor-pointer inline" />
                 </a>
               </div>
-              <div v-else-if="props.column.field === 'minutesSpent'" class="text-right">
-                {{ timeFormat(props.formattedRow.minutesSpent) }}
+              <div v-else-if="slot.column.field === 'minutesSpent'" class="text-right">
+                {{ timeFormat(slot.formattedRow.minutesSpent) }}
               </div>
               <div
-                v-else-if="props.column.field === 'ticketTitle'"
+                v-else-if="slot.column.field === 'ticketTitle'"
                 class="truncate"
                 style="max-width: 300px;"
-                :title="props.formattedRow[props.column.field]"
+                :title="slot.formattedRow[slot.column.field]"
               >
-                {{ props.formattedRow[props.column.field] }}
+                {{ slot.formattedRow[slot.column.field] }}
               </div>
-              <div v-else-if="props.column.field === 'customerOvertime'">
-                {{ props.formattedRow[props.column.field] }}
+              <div v-else-if="slot.column.field === 'customerOvertime'">
+                {{ slot.formattedRow[slot.column.field] }}
                 <InfoIcon
-                  v-if="props.row.customerOvertime"
+                  v-if="slot.row.customerOvertime"
                   v-tooltip="{
-                    content: props.row.overtimeDescription,
+                    content: slot.row.overtimeDescription,
                     trigger: 'hover'
                   }"
                   class="inline-block"
                 />
               </div>
-              <template v-else-if="props.column.field === 'grouped'" />
+              <template v-else-if="slot.column.field === 'grouped'" />
               <div v-else class="text-left">
-                {{ props.formattedRow[props.column.field] }}
+                {{ slot.formattedRow[slot.column.field] }}
               </div>
             </template>
           </vue-good-table>
@@ -315,11 +305,6 @@
       :periods="periods"
       @close-modal="editBudgetModal = false"
     />
-    <share-budget-modal
-      v-if="shareBudgetModal"
-      :budget="budget"
-      @close-modal="shareBudgetModal = false"
-    />
     <update-entry-modal
       v-if="editEntryModal"
       :entry="selectedEntry"
@@ -334,9 +319,9 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import collect from 'collect.js'
 import moment from 'moment'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useBudgetsStore, parseJsonApiDataToBudgets } from '~/stores/budgets'
+import { useBudgetsStore } from '~/stores/budgets'
 import { useCustomersStore } from '~/stores/customers'
 import { useBudgetTypesStore } from '~/stores/budgetTypes'
 import { useUsersStore } from '~/stores/users'
@@ -348,16 +333,32 @@ import InfoIcon from '~/assets/svg/info.svg'
 import LinkIcon from '~/assets/svg/external-link.svg'
 import { timeFormat, currency } from '~/utils/filters'
 
-defineProps({
+const props = defineProps({
+  budgetId: {
+    type: String,
+    required: true
+  },
   isPublic: {
     type: Boolean,
     default: false
+  },
+  // A share link visitor has no stores, so the public page hands over what it loaded
+  publicBudget: {
+    type: Object,
+    default: null
+  },
+  publicCustomer: {
+    type: Object,
+    default: null
+  },
+  publicBudgetType: {
+    type: Object,
+    default: null
   }
 })
 
-useHead({ title: 'Budget - Timatic' })
+const emit = defineEmits(['loadFailed'])
 
-const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 
@@ -371,20 +372,15 @@ const closeBudgetModal = ref(false)
 const showCloseBudgetMessage = ref(false)
 const editBudgetModal = ref(false)
 const editEntryModal = ref(false)
-const shareBudgetModal = ref(false)
-const sharedBudget = ref(null)
-const sharedCustomer = ref({})
-const sharedBudgetType = ref({})
-const loadError = ref(null)
 const periods = ref(collect())
 const activePeriod = ref({})
 const groupEnabled = ref(true)
 const entries = ref(null)
 const selectedEntry = ref(null)
 
-const budget = computed(() => (props.isPublic ? sharedBudget.value : budgetsStore.collection.firstWhere('id', route.params.id)) || {})
-const customer = computed(() => props.isPublic ? sharedCustomer.value : customersStore.collection.firstWhere('id', budget.value.customerId) || {})
-const budgetType = computed(() => props.isPublic ? sharedBudgetType.value : budgetTypesStore.collection.firstWhere('id', budget.value.budgetTypeId) || {})
+const budget = computed(() => (props.isPublic ? props.publicBudget : budgetsStore.collection.firstWhere('id', props.budgetId)) || {})
+const customer = computed(() => (props.isPublic ? props.publicCustomer : customersStore.collection.firstWhere('id', budget.value.customerId)) || {})
+const budgetType = computed(() => (props.isPublic ? props.publicBudgetType : budgetTypesStore.collection.firstWhere('id', budget.value.budgetTypeId)) || {})
 const accountManager = computed(() => usersStore.collection.firstWhere('id', customer.value.accountManagerUserId || null) || {})
 const supervisor = computed(() => usersStore.collection.firstWhere('id', budget.value.supervisorUserId || null) || {})
 const allowedUsers = computed(() => usersStore.collection.whereIn('id', budget.value.allowedUsers?.map(user => user.id) || []).all())
@@ -448,11 +444,9 @@ watch(budget, (newValue) => {
 })
 
 onMounted(() => {
-  if (props.isPublic) {
-    loadSharedBudget()
-    return
+  if (!props.isPublic) {
+    budgetsStore.fetchOne(props.budgetId)
   }
-  budgetsStore.fetchOne(route.params.id)
   if (budget.value.id) {
     loadPeriods()
   }
@@ -469,31 +463,9 @@ function changeActivePeriod (period) {
   }
 }
 
-/**
- * The share token may read only this budget with these includes, so the app's stores stay empty.
- */
-function loadSharedBudget () {
-  if (!route.hash.slice(1)) {
-    loadError.value = 'sharedBudget.invalidLink'
-    return
-  }
-
-  const api = getTimaticApi()
-  api.$get('budgets/' + route.params.id, { params: { include: 'customer,budgetType' } })
-    .then((response) => {
-      const included = collect(response.included).map(item => ({ id: item.id, type: item.type, ...item.attributes }))
-      const { customer, budgetType: budgetTypeRelation } = response.data.relationships
-      const budgetType = included.first(item => item.type === budgetTypeRelation.data.type && item.id === budgetTypeRelation.data.id)
-      sharedCustomer.value = included.first(item => item.type === customer.data.type && item.id === customer.data.id) || {}
-      sharedBudgetType.value = { ...budgetType, hasRenewalFrequency: budgetType.renewalFrequencies.length > 0 }
-      sharedBudget.value = parseJsonApiDataToBudgets([response.data], response.included).first()
-    })
-    .catch(showSharedLoadError)
-}
-
-function showSharedLoadError (error) {
+function emitPublicLoadFailed (error) {
   if (props.isPublic) {
-    loadError.value = error.response?.status === 401 ? 'sharedBudget.invalidLink' : 'sharedBudget.loadFailed'
+    emit('loadFailed', error)
   }
 }
 
@@ -548,7 +520,7 @@ function loadPeriods () {
     if (!props.isPublic) {
       loadEntries()
     }
-  }).catch(showSharedLoadError)
+  }).catch(emitPublicLoadFailed)
 }
 </script>
 

@@ -14,6 +14,13 @@
           </div>
           <div class="flex">
             <button
+              v-if="usersStore.can('customers.update')"
+              class="border border-input-border text-action-button py-2 px-10 rounded font-normal h-12 mr-4"
+              @click="showModal.shareLink = true"
+            >
+              {{ $t('shareLink.share') }}
+            </button>
+            <button
               v-if="usersStore.can('customers.delete')"
               class="border border-input-border text-action-button py-2 px-10 rounded font-normal h-12 mr-4"
               @click="deleteCustomer"
@@ -108,6 +115,12 @@
       @close-modal="showModal.customer = false"
       @saved="showModal.customer = false"
     />
+    <ShareCustomerModal
+      v-if="showModal.shareLink"
+      :customer="customer"
+      :visible-budgets="budgetsSharedWithCustomer"
+      @close-modal="showModal.shareLink = false"
+    />
     <TrackedDomainModal
       v-if="showModal.trackedDomain"
       :customer-id="route.params.id"
@@ -140,6 +153,7 @@ const settingsStore = useSettingsStore()
 
 const customer = computed(() => customersStore.collection.firstWhere('id', route.params.id) || { name: 'loading' })
 const customerBudgets = computed(() => budgetsStore.collection ? budgetsStore.collection.where('customerId', route.params.id).all() : [])
+const budgetsSharedWithCustomer = computed(() => customerBudgets.value.filter(budget => budget.showToCustomer && !budget.isArchived))
 const accountManager = computed(() => usersStore.collection.firstWhere('id', customer.value.accountManagerUserId || null) || {})
 
 const budgetColumns = computed(() => [
@@ -147,7 +161,7 @@ const budgetColumns = computed(() => [
   { label: t('budgetType'), field: 'budgetTypeId' }
 ])
 
-const showModal = ref({ customer: false, trackedDomain: false })
+const showModal = ref({ customer: false, trackedDomain: false, shareLink: false })
 const trackedDomains = ref([])
 
 const trackedDomainColumns = computed(() => [

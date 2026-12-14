@@ -245,10 +245,11 @@ export default {
   shareLink: {
     share: 'Share',
     title: 'Share with customer',
-    explanation: 'Anyone with the link sees this budget\'s hours and description, without logging in. Entries and prices stay hidden.',
-    hiddenFromCustomer: 'Only budgets shown to the customer can be shared. Turn on "Show to customer" in the budget first.',
+    explanation: 'Anyone with the link sees the hours and descriptions of this customer\'s active budgets that are shown to the customer, without logging in. Entries and prices stay hidden.',
+    visibleBudgets: 'The link shows these budgets now, and every budget shown to the customer later:',
+    noVisibleBudgets: 'No active budget is shown to the customer yet, so the link shows nothing until one is.',
     close: 'Close',
-    regenerateWarning: 'This budget is shared. A new link stops the current link from working.',
+    regenerateWarning: 'This customer has a link. A new link stops the current link from working.',
     generate: 'Create link',
     regenerate: 'Create new link',
     copyNow: 'Copy the link now, it is shown only once.',
@@ -259,8 +260,9 @@ export default {
     revokeConfirm: 'Revoke the link? The customer can no longer open it.',
     revoked: 'Link revoked'
   },
-  sharedBudget: {
+  sharedCustomer: {
     invalidLink: 'This link is no longer valid.',
-    loadFailed: 'This budget could not be loaded. Please try again later.'
+    loadFailed: 'The budgets could not be loaded. Please try again later.',
+    noBudgets: 'There are no budgets to show.'
   }
 }
