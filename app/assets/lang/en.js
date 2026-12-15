@@ -241,5 +241,28 @@ export default {
   filter: 'Filter',
   grouping: 'Grouping',
   splitBy: 'Split by',
-  splitByHint: 'Adds a sub-row per selected item inside each group.'
+  splitByHint: 'Adds a sub-row per selected item inside each group.',
+  shareLink: {
+    share: 'Share',
+    title: 'Share with customer',
+    explanation: 'Anyone with the link sees the hours and descriptions of this customer\'s active budgets that are shown to the customer, without logging in. Entries and prices stay hidden.',
+    visibleBudgets: 'The link shows these budgets now, and every budget shown to the customer later:',
+    noVisibleBudgets: 'No active budget is shown to the customer yet, so the link shows nothing until one is.',
+    close: 'Close',
+    regenerateWarning: 'This customer has a link. A new link stops the current link from working.',
+    generate: 'Create link',
+    regenerate: 'Create new link',
+    copyNow: 'Copy the link now, it is shown only once.',
+    copy: 'Copy',
+    copied: 'Link copied',
+    copyFailed: 'Copying failed, select the link and copy it yourself.',
+    revoke: 'Revoke link',
+    revokeConfirm: 'Revoke the link? The customer can no longer open it.',
+    revoked: 'Link revoked'
+  },
+  budgetPortal: {
+    invalidLink: 'This link is no longer valid.',
+    loadFailed: 'The budgets could not be loaded. Please try again later.',
+    noBudgets: 'There are no budgets to show.'
+  }
 }
