@@ -14,7 +14,7 @@
           </div>
           <div class="flex">
             <button
-              v-if="usersStore.can('customers.update')"
+              v-if="settingsStore.settings.budgetPortalIsEnabled && usersStore.can('customers.update')"
               class="border border-input-border text-action-button py-2 px-10 rounded font-normal h-12 mr-4"
               @click="showModal.shareLink = true"
             >
