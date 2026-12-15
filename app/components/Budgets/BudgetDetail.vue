@@ -231,7 +231,7 @@
               <span class="label">
                 {{ slot.row.label }}
               </span>
-              <span class="total-time-spent">
+              <span class="total-time-spent float-right -mr-3">
                 {{ timeFormat(slot.row.minutesSpent) }}
               </span>
             </template>
