@@ -3,7 +3,7 @@
     <app-bar />
     <div class="bg-background">
       <div class="min-h-screen flex px-8 pt-8 text-page-title page-margins page-width h-activity-body overflow-hidden">
-        <div class="w-col-sm pt-4 relative">
+        <div class="w-col-sm pt-4 relative" data-intro="suggestions">
           <div class="flex justify-start">
             <h3 class="text-2xl leading-6 pb-2 font-bold">
               {{ $t('suggestedActivities') }}
@@ -15,6 +15,7 @@
             </p>
             <button
               class="border border-input-border py-2 px-5 rounded font-normal h-12 text-action-button whitespace-nowrap"
+              data-intro="sources"
               @click="showModal.integrations = true"
             >
               {{ $t('manageSources') }}
@@ -47,7 +48,7 @@
                 {{ longDisplayDate }}
               </p>
             </div>
-            <div class="w-2/3 px-2">
+            <div class="w-2/3 px-2" data-intro="days">
               <date-picker ref="datepicker" v-model="displayDate" />
             </div>
           </div>
@@ -59,6 +60,7 @@
               <button
                 class="px-10 pt-3 rounded w-full flex justify-center text-center text-white font-medium h-12"
                 :class="{'cursor-not-allowed bg-divider-gray': displayDateIsLocked, 'bg-action-button': !displayDateIsLocked}"
+                data-intro="add-activity"
                 @click="calendarEvent=null; showModal.create=!displayDateIsLocked"
               >
                 {{ $t('addActivity') }}

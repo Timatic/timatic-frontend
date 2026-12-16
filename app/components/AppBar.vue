@@ -15,6 +15,7 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : (currentRoute('/budgets/') || currentRoute(`/budgets/${route.params.id}/`)) }"
+          data-intro="nav-budgets"
           @click="link('/budgets/')"
         >
           {{ $t('budgets') }}
@@ -22,6 +23,7 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : (currentRoute('/overtime/') || currentRoute(`/overtime/${route.params.id}/`)) }"
+          data-intro="nav-overtime"
           @click="link(overtimeLink)"
         >
           {{ $t('overtime') }}
@@ -29,6 +31,7 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : currentRoute('/team-statistics/') }"
+          data-intro="nav-team-overview"
           @click="link('/team-statistics/')"
         >
           {{ $t('teamOverview') }}
@@ -36,6 +39,7 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : (currentRoute('/customers/') || currentRoute(`/customers/${route.params.id}/`)) }"
+          data-intro="nav-customers"
           @click="link('/customers/')"
         >
           {{ $t('customers') }}
@@ -43,6 +47,7 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : (currentRoute('/entries/') || currentRoute(`/entries/${route.params.id}/`)) }"
+          data-intro="nav-entries"
           @click="link('/entries/')"
         >
           {{ $t('entries') }}
@@ -51,6 +56,7 @@
       <div class="w-1/4 mb-3 flex justify-end items-center pt-1">
         <NuxtLink
           to="/admin/"
+          data-intro="nav-admin"
           :title="$t('admin.title')"
           :aria-label="$t('admin.title')"
           class="mr-6 hover:text-page-title"
@@ -59,7 +65,7 @@
           <CogIcon />
         </NuxtLink>
         <VMenu :distance="8" placement="bottom-end">
-          <div class="flex items-center cursor-pointer">
+          <div class="flex items-center cursor-pointer" data-intro="user-menu">
             <div class="flex justify-center text-label items-center bg-avatar w-12 h-12 rounded-full mr-3">
               <span>{{ initials(userFullName) }}</span>
             </div>
@@ -72,6 +78,14 @@
           </div>
 
           <template #popper>
+            <button
+              v-close-popper
+              type="button"
+              class="block w-full px-4 py-2 text-left text-sm text-page-title hover:bg-background"
+              @click="introductionStore.start()"
+            >
+              {{ $t('introduction.showTips') }}
+            </button>
             <button
               v-close-popper
               type="button"
@@ -95,11 +109,13 @@ import { useExtensions } from '~/utils/extensions'
 import { initials } from '~/utils/filters'
 import CogIcon from '~/assets/svg/cog.svg'
 import { useAuthStore } from '~/stores/auth'
+import { useIntroductionStore } from '~/stores/introduction'
 import { useUsersStore } from '~/stores/users'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const introductionStore = useIntroductionStore()
 const usersStore = useUsersStore()
 const extensions = useExtensions()
 

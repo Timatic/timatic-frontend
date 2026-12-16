@@ -25,7 +25,7 @@
               </div>
               <label for="closed">{{ $t('closedBudgets') }}</label>
             </div>
-            <div v-if="canCreateBudget" class="pl-4">
+            <div v-if="canCreateBudget" class="pl-4" data-intro="create-budget">
               <button class="bg-action-button py-2 px-10 rounded text-white font-medium h-12" @click="openCreateBudgetModal = true">
                 {{ $t('create') }}
               </button>

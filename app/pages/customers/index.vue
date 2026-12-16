@@ -13,6 +13,7 @@
               <button
                 v-if="usersStore.can('customers.create')"
                 class="bg-action-button py-2 px-10 rounded text-white font-normal h-12"
+                data-intro="create-customer"
                 @click="showCreateModal = true"
               >
                 {{ $t('customerForm.create') }}
