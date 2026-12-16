@@ -14,6 +14,7 @@
               <month-picker @update:model-value="setPeriod" />
               <div
                 v-if="canApproveOvertime"
+                data-intro="accept-overtime"
                 class="py-3 w-40 accept-button text-center px-2 rounded font-medium h-12 ml-2 cursor-pointer"
                 :class="{
                   'bg-action-button text-white' : selectedRows.length > 0,

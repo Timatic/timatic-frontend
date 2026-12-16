@@ -245,86 +245,13 @@ export default {
   introduction: {
     label: 'Tips',
     showTips: 'Show tips',
-    progress: '{step} of {total}',
+    progress: '{tip} of {total}',
     previous: 'Previous',
     next: 'Next',
     finish: 'Done',
     minimize: 'Minimize the tips',
     restore: 'Show the tips again',
     close: 'Close the tips',
-    showOnPage: 'Show on page',
-    showOn: 'Show on {page}',
-    welcome: {
-      title: 'Welcome to Timatic',
-      text: 'Timatic turns signals from the tools you already use into suggestions for your timesheet. These tips show you around, and you can keep working while they are open.',
-      extraRights: 'Besides logging your own time, your role lets you do what a colleague who only logs time cannot:',
-      ownTime: 'Your role is for logging your own time and looking things up. Account managers create budgets, team leads accept overtime, finance corrects the entries of colleagues and admins manage customers and users.'
-    },
-    rights: {
-      budgets: 'create budgets',
-      overtime: 'accept overtime',
-      entries: 'correct the entries of colleagues',
-      customers: 'add customers',
-      users: 'give colleagues a role and a team',
-      roles: 'decide what each role may do'
-    },
-    suggestions: {
-      title: 'Suggested activities',
-      text: 'Each card is work that Timatic picked up from one of your sources, such as a meeting or a ticket. Press + to turn it into an entry, or the bin to drop it.'
-    },
-    sources: {
-      title: 'Sources',
-      text: 'Manage sources shows which tools feed your suggestions, and how to connect the ones that are not active yet.'
-    },
-    addActivity: {
-      title: 'Add activity',
-      text: 'Log time that no source picked up. In the calendar view you can also drag to create an entry, and drag or resize one to change its time.',
-      tickets: 'In an entry, pick a customer to see its tickets, or type a ticket number to look one up.'
-    },
-    days: {
-      title: 'Your week',
-      text: 'Pick a day to see its suggestions and entries. A dot marks a day with suggestions you have not used yet.',
-      locked: 'Days before {date} are locked and can no longer be changed.'
-    },
-    budgets: {
-      title: 'Budgets',
-      text: 'For every customer, how much of a budget is used and what is left. Open a budget for its periods and entries.',
-      canCreate: 'You can create a budget on this page with Create.',
-      cannotCreate: 'Account managers create budgets on this page. You can view all existing budgets.',
-      canUpdate: 'On the page of a budget you can also edit or close it.'
-    },
-    overtime: {
-      title: 'Overtime',
-      text: 'An entry before 8:00, after 18:00 or in the weekend can be marked as overtime.',
-      canApprove: 'You accept it: pick a team, select the overtime and press Accept. Your own overtime is accepted by someone else.',
-      cannotApprove: 'Team leads accept it. Here you see the overtime of your team and whether it has been accepted.'
-    },
-    entries: {
-      title: 'Entries',
-      text: 'All entries of a month in one list, with an export.',
-      canUpdateFromOthers: 'You can also correct the entries of colleagues.',
-      cannotUpdateFromOthers: 'You can change your own entries. Finance and admins correct those of colleagues.'
-    },
-    customers: {
-      title: 'Customers',
-      text: 'Every customer with its color and tracked domains: the websites and email domains that link work to that customer.',
-      canCreate: 'You can add a customer on this page with New customer.',
-      cannotCreate: 'Admins add customers and their tracked domains. You can look them up.',
-      canUpdate: 'On the page of a customer you can edit it and add tracked domains.'
-    },
-    teamOverview: {
-      title: 'Team overview',
-      text: 'The hours of a team and each colleague in it, per week or month and per customer.'
-    },
-    admin: {
-      title: 'Admin',
-      text: 'The cog opens Admin, where Timatic is set up for everyone. Colleagues without these rights do not see it.',
-      users: 'Under Users you give colleagues a role and a team.',
-      roles: 'Under Roles you decide which permissions each role has.'
-    },
-    done: {
-      title: 'That\'s it',
-      text: 'You can open these tips again from the menu under your name.'
-    }
+    showOnPage: 'Show on page'
   }
 }

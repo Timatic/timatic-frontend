@@ -1,73 +1,60 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
+import tips from '~/assets/tips.json'
+import { useUsersStore } from '~/stores/users'
 
-const STORAGE_PREFIX = 'timatic.introduction.'
-
-/**
- * How far someone got with the introduction, kept per user in this browser. A colleague who signs
- * in on the same machine, or a demo visitor who switches to another user, starts their own.
- *
- * `unseen` is the only status that lets an installation open the introduction by itself; once it
- * was closed, only the user menu brings it back.
- */
 export const useIntroductionStore = defineStore('introduction', () => {
-  const userId = ref(null)
-  const status = ref('unseen')
-  const stepIndex = ref(0)
+  const usersStore = useUsersStore()
+  const readTipIds = ref([])
+  const isMinimized = ref(false)
+  const requestedPage = ref(null)
 
-  const isOpen = computed(() => status.value === 'open')
-  const isMinimized = computed(() => status.value === 'minimized')
+  const storageKey = computed(() => usersStore.getCurrentUser.id ? 'timatic.introduction.' + usersStore.getCurrentUser.id : null)
 
-  function loadFor (id) {
-    const saved = readSaved(id)
+  watch(storageKey, (key) => {
+    const saved = readSaved(key)
+    readTipIds.value = saved.readTipIds ?? []
+    isMinimized.value = saved.isMinimized ?? false
+    requestedPage.value = null
+  }, { immediate: true })
 
-    userId.value = id
-    status.value = saved.status ?? 'unseen'
-    stepIndex.value = saved.stepIndex ?? 0
-  }
-
-  function openIfUnseen () {
-    if (status.value === 'unseen') {
-      status.value = 'open'
-    }
-  }
-
-  function start () {
-    stepIndex.value = 0
-    status.value = 'open'
-  }
-
-  function minimize () {
-    status.value = 'minimized'
-  }
-
-  function restore () {
-    status.value = 'open'
-  }
-
-  function close () {
-    status.value = 'closed'
-  }
-
-  function goTo (index) {
-    stepIndex.value = index
-  }
-
-  watch([status, stepIndex], () => {
-    if (userId.value) {
-      window.localStorage.setItem(STORAGE_PREFIX + userId.value, JSON.stringify({
-        status: status.value,
-        stepIndex: stepIndex.value
-      }))
+  watch([readTipIds, isMinimized], () => {
+    if (storageKey.value) {
+      window.localStorage.setItem(storageKey.value, JSON.stringify({ readTipIds: readTipIds.value, isMinimized: isMinimized.value }))
     }
   })
 
-  return { userId, status, stepIndex, isOpen, isMinimized, loadFor, openIfUnseen, start, minimize, restore, close, goTo }
+  function tipsOf (page) {
+    return tips.filter(tip => tip.page === page &&
+      (!tip.can || usersStore.can(tip.can)) &&
+      (!tip.cannot || !usersStore.can(tip.cannot)))
+  }
+
+  function isRead (tip) {
+    return readTipIds.value.includes(tip.id)
+  }
+
+  function markRead (pageTips) {
+    readTipIds.value = [...new Set([...readTipIds.value, ...pageTips.map(tip => tip.id)])]
+  }
+
+  function markUnread (pageTips) {
+    const ids = pageTips.map(tip => tip.id)
+    readTipIds.value = readTipIds.value.filter(id => !ids.includes(id))
+  }
+
+  function showTipsOf (page) {
+    markUnread(tipsOf(page))
+    requestedPage.value = page
+    isMinimized.value = false
+  }
+
+  return { isMinimized, requestedPage, tipsOf, isRead, markRead, markUnread, showTipsOf }
 })
 
-function readSaved (userId) {
+function readSaved (key) {
   try {
-    return JSON.parse(window.localStorage.getItem(STORAGE_PREFIX + userId)) ?? {}
+    return JSON.parse(window.localStorage.getItem(key)) ?? {}
   } catch {
     return {}
   }

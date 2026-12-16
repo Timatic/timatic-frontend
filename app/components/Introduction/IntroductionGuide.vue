@@ -1,7 +1,7 @@
 <template>
   <div>
     <aside
-      v-if="introductionStore.isOpen && step"
+      v-if="isOpen && !introductionStore.isMinimized"
       ref="panel"
       class="fixed z-30 w-96 rounded-lg border border-input-border bg-white shadow-stack font-body text-page-title"
       :class="{ 'bottom-6 right-6': !placement }"
@@ -18,7 +18,7 @@
 
       <div class="flex items-center justify-between border-b border-input-border px-5 py-3">
         <span class="text-sm text-label">
-          {{ $t('introduction.label') }} · {{ $t('introduction.progress', { step: index + 1, total: steps.length }) }}
+          {{ $t('introduction.label') }} · {{ $t('introduction.progress', { tip: tipNumber, total: pageTips.length }) }}
         </span>
         <div class="flex items-center gap-2 text-filter-text">
           <button
@@ -26,7 +26,7 @@
             class="hover:text-page-title"
             :title="$t('introduction.minimize')"
             :aria-label="$t('introduction.minimize')"
-            @click="introductionStore.minimize()"
+            @click="introductionStore.isMinimized = true"
           >
             <ArrowDownIcon class="rotate-180" />
           </button>
@@ -35,7 +35,7 @@
             class="hover:text-page-title"
             :title="$t('introduction.close')"
             :aria-label="$t('introduction.close')"
-            @click="introductionStore.close()"
+            @click="introductionStore.markRead(pageTips)"
           >
             <CloseIcon />
           </button>
@@ -44,241 +44,156 @@
 
       <div class="px-5 pt-4">
         <h2 class="text-lg font-bold leading-6">
-          {{ $t(`introduction.${step.id}.title`) }}
+          {{ tip.title }}
         </h2>
-        <p v-for="paragraph in step.paragraphs" :key="paragraph" class="mt-2 text-sm leading-5 text-label">
-          {{ $t(paragraph, step.params ?? {}) }}
+        <p class="mt-2 text-sm leading-5 text-label">
+          {{ tip.text }}
         </p>
-        <ul v-if="step.list?.length" class="mt-2 list-disc pl-5 text-sm leading-6 text-label">
-          <li v-for="item in step.list" :key="item">
-            {{ $t(item) }}
-          </li>
-        </ul>
       </div>
 
       <div class="flex items-center justify-between gap-2 px-5 py-4">
         <button
-          v-if="step.targets?.length && !isShownOnPage"
+          v-if="tip.target && !isShownOnPage"
           type="button"
           class="flex items-center text-sm font-medium text-action-button"
-          @click="showOnPage"
+          @click="isShownOnPage = true"
         >
-          {{ isOnStepPage ? $t('introduction.showOnPage') : $t('introduction.showOn', { page: $t(step.page.label) }) }}
+          {{ $t('introduction.showOnPage') }}
           <ArrowRightIcon class="w-5 h-5" />
         </button>
         <span v-else />
         <div class="flex gap-2">
           <button
-            v-if="index > 0"
+            v-if="tipNumber > 1"
             type="button"
             class="h-10 rounded border border-input-border px-4 text-sm"
-            @click="introductionStore.goTo(index - 1)"
+            @click="introductionStore.markUnread([pageTips[tipNumber - 2]])"
           >
             {{ $t('introduction.previous') }}
           </button>
           <button
             type="button"
             class="h-10 rounded bg-action-button px-4 text-sm font-medium text-white"
-            @click="isLastStep ? introductionStore.close() : introductionStore.goTo(index + 1)"
+            @click="introductionStore.markRead([tip])"
           >
-            {{ $t(isLastStep ? 'introduction.finish' : 'introduction.next') }}
+            {{ $t(tipNumber === pageTips.length ? 'introduction.finish' : 'introduction.next') }}
           </button>
         </div>
       </div>
     </aside>
 
     <button
-      v-else-if="introductionStore.isMinimized"
+      v-else-if="isOpen"
       type="button"
       class="fixed bottom-6 right-6 z-30 flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-stack font-body text-sm text-page-title"
       :aria-label="$t('introduction.restore')"
-      @click="introductionStore.restore()"
+      @click="introductionStore.isMinimized = false"
     >
       <LightningIcon class="w-5 h-5 text-action-button" />
-      {{ $t('introduction.label') }} {{ index + 1 }}/{{ steps.length }}
+      {{ $t('introduction.label') }} {{ tipNumber }}/{{ pageTips.length }}
     </button>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
+import { useRouteBaseName } from '#i18n'
 import { useIntroductionStore } from '~/stores/introduction'
 import { useSettingsStore } from '~/stores/settings'
 import { useUsersStore } from '~/stores/users'
-import { useAdminMenu } from '~/utils/adminMenu'
-import { introductionSteps } from '~/utils/introductionSteps'
 import ArrowDownIcon from '~/assets/svg/arrow-down.svg'
 import ArrowRightIcon from '~/assets/svg/arrow-right-small.svg'
 import CloseIcon from '~/assets/svg/close.svg'
 import LightningIcon from '~/assets/svg/lightning.svg'
 
-/**
- * Tips that walk someone through the app without taking it over. The panel waits in a corner, so
- * every page stays usable while it is open. Only when asked to show a tip on the page does it move
- * next to the element the tip is about, with an arrow pointing at it; from then on it follows the
- * tips on that page, and returns to its corner for a tip about another one.
- *
- * An installation opens it for whoever has not seen it yet by setting `opensIntroduction` in
- * GET settings, like the demo does. Everywhere, the user menu opens it again.
- */
-
-/** Room between the panel and its element, which the arrow bridges. */
-const GAP = 14
-/** The least distance between the panel and the edge of the window. */
-const MARGIN = 8
-/** How close the arrow may come to a corner of the panel. */
-const ARROW_INSET = 20
-/** How long a page that was just opened gets to render the element of its tip. */
-const TARGET_WAIT = 3000
+const ARROW_GAP = 14
+const WINDOW_MARGIN = 8
+const ARROW_CORNER_INSET = 20
 
 const route = useRoute()
-const router = useRouter()
+const getRouteBaseName = useRouteBaseName()
 const introductionStore = useIntroductionStore()
 const settingsStore = useSettingsStore()
 const usersStore = useUsersStore()
-const adminMenu = useAdminMenu()
 
-const steps = computed(() => introductionSteps({
-  can: usersStore.can,
-  teamId: usersStore.getCurrentUser.teamId,
-  entryLockDate: usersStore.entryLockDate,
-  hasAdminMenu: adminMenu.value.length > 0
-}))
-const index = computed(() => Math.min(introductionStore.stepIndex, steps.value.length - 1))
-const step = computed(() => steps.value[index.value])
-const isLastStep = computed(() => index.value === steps.value.length - 1)
-
-const isOnStepPage = computed(() => {
-  const page = step.value.page
-  if (!page) {
-    return true
-  }
-
-  return page.path === '/' ? route.path === '/' : withTrailingSlash(route.path).startsWith(page.path)
-})
-
-watch(() => usersStore.getCurrentUser.id, (userId) => {
-  if (userId) {
-    introductionStore.loadFor(userId)
-  }
-}, { immediate: true })
-
-watch(() => [introductionStore.userId, settingsStore.settings.opensIntroduction], ([userId, opensIntroduction]) => {
-  if (userId && opensIntroduction) {
-    introductionStore.openIfUnseen()
-  }
-}, { immediate: true })
+const page = computed(() => getRouteBaseName(route))
+const pageTips = computed(() => introductionStore.tipsOf(page.value))
+const tip = computed(() => pageTips.value.find(pageTip => !introductionStore.isRead(pageTip)))
+const tipNumber = computed(() => pageTips.value.indexOf(tip.value) + 1)
+const isOpen = computed(() => Boolean(usersStore.getCurrentUser.id && tip.value) &&
+  (settingsStore.settings.opensIntroduction || introductionStore.requestedPage === page.value))
 
 const panel = ref(null)
 const isShownOnPage = ref(false)
 const placement = ref(null)
-let waitingSince = null
+let followedElement = null
 let frame = null
 
-function showOnPage () {
-  isShownOnPage.value = true
-  waitingSince = performance.now()
-
-  if (!isOnStepPage.value) {
-    router.push(step.value.page.path)
-  }
-}
-
-watch(() => step.value?.id, () => {
-  if (isShownOnPage.value && step.value.targets?.length && isOnStepPage.value) {
-    waitingSince = performance.now()
-  } else {
-    isShownOnPage.value = false
-  }
+watch(page, () => {
+  isShownOnPage.value = false
 })
 
-watch(() => introductionStore.isOpen && isShownOnPage.value, (follows) => {
+watch(() => isOpen.value && !introductionStore.isMinimized && isShownOnPage.value, (isFollowing) => {
   cancelAnimationFrame(frame)
   placement.value = null
+  followedElement = null
 
-  if (follows) {
+  if (isFollowing) {
     followTarget()
-  } else {
-    isShownOnPage.value = false
   }
 })
 
 onBeforeUnmount(() => cancelAnimationFrame(frame))
 
-/**
- * The element moves with scrolling, resizing and whatever its page renders, so the panel follows it
- * every frame. Once the element is gone, because someone went to another page, the panel goes back
- * to its corner.
- */
 function followTarget () {
-  const element = isOnStepPage.value ? targetElement() : null
+  const element = targetElement(tip.value?.target)
 
-  if (!element) {
-    placement.value = null
+  if (element && element !== followedElement) {
+    element.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+  followedElement = element
 
-    if (waitingSince === null || performance.now() - waitingSince > TARGET_WAIT) {
-      isShownOnPage.value = false
-      return
-    }
-  } else if (panel.value) {
-    if (waitingSince !== null) {
-      waitingSince = null
-      element.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    }
-
-    const next = placementBeside(element, panel.value)
-    if (!isSamePlacement(next, placement.value)) {
-      placement.value = next
-    }
+  const next = element && panel.value ? placementBeside(element, panel.value) : null
+  if (!isSamePlacement(next, placement.value)) {
+    placement.value = next
   }
 
   frame = requestAnimationFrame(followTarget)
 }
 
-function targetElement () {
-  for (const target of step.value?.targets ?? []) {
-    const element = document.querySelector(`[data-intro="${target}"]`)
-    const box = element?.getBoundingClientRect()
+function targetElement (target) {
+  const element = target ? document.querySelector(`[data-intro="${target}"]`) : null
+  const box = element?.getBoundingClientRect()
 
-    if (box?.width && box.height) {
-      return element
-    }
-  }
-
-  return null
+  return box?.width && box.height ? element : null
 }
 
-/**
- * The first side of the element with room for the whole panel: below, above, right, left. The arrow
- * aims at the middle of what the element shows rather than of its box, since a heading can be a
- * wide block around a short word, and only the part of the element inside the window counts.
- */
 function placementBeside (element, panelElement) {
   const box = visiblePart(element.getBoundingClientRect())
-  const aim = visiblePart(contentBox(element) ?? box)
-  const aimX = (aim.left + aim.right) / 2
-  const aimY = (aim.top + aim.bottom) / 2
+  const content = visiblePart(contentBox(element) ?? box)
+  const contentCenterX = (content.left + content.right) / 2
+  const contentCenterY = (content.top + content.bottom) / 2
   const width = panelElement.offsetWidth
   const height = panelElement.offsetHeight
 
   const sides = {
-    bottom: { top: box.bottom + GAP, left: aimX - width / 2, fits: box.bottom + GAP + height <= window.innerHeight - MARGIN },
-    top: { top: box.top - GAP - height, left: aimX - width / 2, fits: box.top - GAP - height >= MARGIN },
-    right: { top: aimY - height / 2, left: box.right + GAP, fits: box.right + GAP + width <= window.innerWidth - MARGIN },
-    left: { top: aimY - height / 2, left: box.left - GAP - width, fits: box.left - GAP - width >= MARGIN }
+    bottom: { top: box.bottom + ARROW_GAP, left: contentCenterX - width / 2, fits: box.bottom + ARROW_GAP + height <= window.innerHeight - WINDOW_MARGIN },
+    top: { top: box.top - ARROW_GAP - height, left: contentCenterX - width / 2, fits: box.top - ARROW_GAP - height >= WINDOW_MARGIN },
+    right: { top: contentCenterY - height / 2, left: box.right + ARROW_GAP, fits: box.right + ARROW_GAP + width <= window.innerWidth - WINDOW_MARGIN },
+    left: { top: contentCenterY - height / 2, left: box.left - ARROW_GAP - width, fits: box.left - ARROW_GAP - width >= WINDOW_MARGIN }
   }
   const side = Object.keys(sides).find(name => sides[name].fits) ?? 'bottom'
-  const top = clamp(sides[side].top, MARGIN, window.innerHeight - height - MARGIN)
-  const left = clamp(sides[side].left, MARGIN, window.innerWidth - width - MARGIN)
+  const top = clamp(sides[side].top, WINDOW_MARGIN, window.innerHeight - height - WINDOW_MARGIN)
+  const left = clamp(sides[side].left, WINDOW_MARGIN, window.innerWidth - width - WINDOW_MARGIN)
 
   return {
     side,
     top: Math.round(top),
     left: Math.round(left),
     arrow: side === 'bottom' || side === 'top'
-      ? { left: Math.round(clamp(aimX - left, ARROW_INSET, width - ARROW_INSET)) + 'px' }
-      : { top: Math.round(clamp(aimY - top, ARROW_INSET, height - ARROW_INSET)) + 'px' }
+      ? { left: Math.round(clamp(contentCenterX - left, ARROW_CORNER_INSET, width - ARROW_CORNER_INSET)) + 'px' }
+      : { top: Math.round(clamp(contentCenterY - top, ARROW_CORNER_INSET, height - ARROW_CORNER_INSET)) + 'px' }
   }
 }
 
@@ -307,14 +222,9 @@ function isSamePlacement (one, other) {
 function clamp (value, min, max) {
   return Math.min(Math.max(value, min), Math.max(min, max))
 }
-
-function withTrailingSlash (path) {
-  return path.endsWith('/') ? path : path + '/'
-}
 </script>
 
 <style scoped>
-/* A square turned on its point, half outside the panel, with the panel's border on its outer sides */
 .introduction-arrow {
   position: absolute;
   width: 14px;

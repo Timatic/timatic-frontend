@@ -1,7 +1,7 @@
 <template>
   <AdminPage>
     <div class="flex justify-between items-center pb-4">
-      <div class="text-2xl leading-8 font-bold">
+      <div class="text-2xl leading-8 font-bold" data-intro="page-title">
         {{ $t('admin.roles.title') }}
       </div>
       <button

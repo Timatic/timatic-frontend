@@ -1,6 +1,6 @@
 <template>
   <AdminPage>
-    <div class="text-2xl leading-8 font-bold pb-4">
+    <div class="text-2xl leading-8 font-bold pb-4" data-intro="page-title">
       {{ $t('admin.users.title') }}
     </div>
     <vue-good-table

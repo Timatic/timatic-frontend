@@ -3,7 +3,7 @@
     <app-bar />
     <div class="bg-background">
       <div class="min-h-screen flex px-8 pt-8 text-page-title page-margins page-width h-activity-body overflow-hidden">
-        <div class="w-col-sm pt-4 relative" data-intro="suggestions">
+        <div class="w-col-sm pt-4 relative">
           <div class="flex justify-start">
             <h3 class="text-2xl leading-6 pb-2 font-bold">
               {{ $t('suggestedActivities') }}
@@ -21,8 +21,8 @@
               {{ $t('manageSources') }}
             </button>
           </div>
-          <div class="overflow-auto h-90 pr-4 pt-2">
-            <transition-group name="suggestions" tag="div" class="relative" data-intro="suggestion-cards">
+          <div class="overflow-auto h-90 pr-4 pt-2" data-intro="suggestions">
+            <transition-group name="suggestions" tag="div" class="relative">
               <div v-for="suggestion in visibleSuggestions" :key="suggestion.id" class="suggestions-item">
                 <suggestion-card :suggestion="suggestion" @modal="showSuggestionModal" />
               </div>

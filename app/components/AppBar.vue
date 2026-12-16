@@ -75,10 +75,11 @@
 
           <template #popper>
             <button
+              v-if="introductionStore.tipsOf(page).length"
               v-close-popper
               type="button"
               class="block w-full px-4 py-2 text-left text-sm text-page-title hover:bg-background"
-              @click="introductionStore.start()"
+              @click="introductionStore.showTipsOf(page)"
             >
               {{ $t('introduction.showTips') }}
             </button>
@@ -101,6 +102,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter, useRoute } from '#app'
+import { useRouteBaseName } from '#i18n'
 import { useAdminMenu } from '~/utils/adminMenu'
 import { useExtensions } from '~/utils/extensions'
 import { initials } from '~/utils/filters'
@@ -111,6 +113,7 @@ import { useUsersStore } from '~/stores/users'
 
 const router = useRouter()
 const route = useRoute()
+const getRouteBaseName = useRouteBaseName()
 const authStore = useAuthStore()
 const introductionStore = useIntroductionStore()
 const usersStore = useUsersStore()
@@ -118,6 +121,7 @@ const extensions = useExtensions()
 const adminMenu = useAdminMenu()
 
 const position = ref('')
+const page = computed(() => getRouteBaseName(route))
 
 const userFullName = computed(() => {
   const user = usersStore.getCurrentUser
