@@ -50,7 +50,8 @@
       </div>
       <div class="w-1/4 mb-3 flex justify-end items-center pt-1">
         <NuxtLink
-          to="/admin/"
+          v-if="adminMenu.length"
+          :to="adminMenu[0].path"
           :title="$t('admin.title')"
           :aria-label="$t('admin.title')"
           class="mr-6 hover:text-page-title"
@@ -91,6 +92,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter, useRoute } from '#app'
+import { useAdminMenu } from '~/utils/adminMenu'
 import { useExtensions } from '~/utils/extensions'
 import { initials } from '~/utils/filters'
 import CogIcon from '~/assets/svg/cog.svg'
@@ -102,6 +104,7 @@ const route = useRoute()
 const authStore = useAuthStore()
 const usersStore = useUsersStore()
 const extensions = useExtensions()
+const adminMenu = useAdminMenu()
 
 const position = ref('')
 
