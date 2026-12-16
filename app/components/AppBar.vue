@@ -92,8 +92,8 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter, useRoute } from '#app'
-import { useAdminMenu } from '~/utils/adminMenu'
 import { useExtensions } from '~/utils/extensions'
+import { useAdminMenu } from '~/utils/adminMenu'
 import { initials } from '~/utils/filters'
 import CogIcon from '~/assets/svg/cog.svg'
 import { useAuthStore } from '~/stores/auth'
