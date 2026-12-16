@@ -1,18 +1,18 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
-import tips from '~/assets/tips.json'
+import tips from '~/assets/tips-en.json'
 import { useUsersStore } from '~/stores/users'
 
-export const useIntroductionStore = defineStore('introduction', () => {
+export const useTipsStore = defineStore('tips', () => {
   const usersStore = useUsersStore()
   const readTipIds = ref([])
   const isMinimized = ref(false)
   const requestedPage = ref(null)
 
-  const storageKey = computed(() => usersStore.getCurrentUser.id ? 'timatic.introduction.' + usersStore.getCurrentUser.id : null)
+  const storageKey = computed(() => usersStore.getCurrentUser.id ? 'timatic.tips.' + usersStore.getCurrentUser.id : null)
 
   watch(storageKey, (key) => {
-    const saved = readSaved(key)
+    const saved = JSON.parse(window.localStorage.getItem(key)) ?? {}
     readTipIds.value = saved.readTipIds ?? []
     isMinimized.value = saved.isMinimized ?? false
     requestedPage.value = null
@@ -34,13 +34,12 @@ export const useIntroductionStore = defineStore('introduction', () => {
     return readTipIds.value.includes(tip.id)
   }
 
-  function markRead (pageTips) {
-    readTipIds.value = [...new Set([...readTipIds.value, ...pageTips.map(tip => tip.id)])]
+  function markRead (readTips) {
+    readTipIds.value = [...readTipIds.value, ...readTips.map(tip => tip.id)]
   }
 
-  function markUnread (pageTips) {
-    const ids = pageTips.map(tip => tip.id)
-    readTipIds.value = readTipIds.value.filter(id => !ids.includes(id))
+  function markUnread (unreadTips) {
+    readTipIds.value = readTipIds.value.filter(id => !unreadTips.some(tip => tip.id === id))
   }
 
   function showTipsOf (page) {
@@ -51,11 +50,3 @@ export const useIntroductionStore = defineStore('introduction', () => {
 
   return { isMinimized, requestedPage, tipsOf, isRead, markRead, markUnread, showTipsOf }
 })
-
-function readSaved (key) {
-  try {
-    return JSON.parse(window.localStorage.getItem(key)) ?? {}
-  } catch {
-    return {}
-  }
-}

@@ -7,13 +7,13 @@
         <div class="text-page-title">
           <div class="p-8">
             <div class="flex justify-between items-center pb-4">
-              <div class="text-2xl leading-8 text-page-title font-bold w-1/3" data-intro="page-title">
-                {{ $t('customers') }}
+              <div class="text-2xl leading-8 text-page-title font-bold w-1/3">
+                <span data-tip="page-title">{{ $t('customers') }}</span>
               </div>
               <button
                 v-if="usersStore.can('customers.create')"
                 class="bg-action-button py-2 px-10 rounded text-white font-normal h-12"
-                data-intro="create-customer"
+                data-tip="create-customer"
                 @click="showCreateModal = true"
               >
                 {{ $t('customerForm.create') }}

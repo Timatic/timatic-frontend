@@ -242,10 +242,10 @@ export default {
   grouping: 'Grouping',
   splitBy: 'Split by',
   splitByHint: 'Adds a sub-row per selected item inside each group.',
-  introduction: {
+  tips: {
     label: 'Tips',
-    showTips: 'Show tips',
-    progress: '{tip} of {total}',
+    show: 'Show tips',
+    progress: '{number} of {total}',
     previous: 'Previous',
     next: 'Next',
     finish: 'Done',

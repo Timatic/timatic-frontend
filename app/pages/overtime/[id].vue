@@ -6,15 +6,15 @@
       <div class="page-margins page-width min-h-screen">
         <div class="p-8">
           <div class="flex justify-between items-center pb-4">
-            <div class="text-2xl leading-8 text-page-title font-bold w-1/3 flex items-center justify-start" data-intro="page-title">
+            <div class="text-2xl leading-8 text-page-title font-bold w-1/3 flex items-center justify-start">
               <ArrowBack @click="goBack" />
-              <div class="ml-3">{{ team.name }}</div>
+              <div class="ml-3" data-tip="page-title">{{ team.name }}</div>
             </div>
             <div class="w-1/3 text-right flex justify-end">
               <month-picker @update:model-value="setPeriod" />
               <div
                 v-if="canApproveOvertime"
-                data-intro="accept-overtime"
+                data-tip="accept-overtime"
                 class="py-3 w-40 accept-button text-center px-2 rounded font-medium h-12 ml-2 cursor-pointer"
                 :class="{
                   'bg-action-button text-white' : selectedRows.length > 0,

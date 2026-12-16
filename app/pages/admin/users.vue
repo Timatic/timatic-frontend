@@ -1,7 +1,7 @@
 <template>
   <AdminPage>
-    <div class="text-2xl leading-8 font-bold pb-4" data-intro="page-title">
-      {{ $t('admin.users.title') }}
+    <div class="text-2xl leading-8 font-bold pb-4">
+      <span data-tip="page-title">{{ $t('admin.users.title') }}</span>
     </div>
     <vue-good-table
       :columns="columns"

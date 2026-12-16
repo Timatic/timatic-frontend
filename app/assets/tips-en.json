@@ -9,6 +9,7 @@
     "id": "suggestions",
     "page": "index",
     "target": "suggestions",
+    "placement": "right",
     "title": "Suggested activities",
     "text": "Each card is work that Timatic picked up from one of your sources, such as a meeting or a ticket. Press + to turn it into an entry, or the bin to drop it."
   },
@@ -39,7 +40,7 @@
     "target": "nav-admin",
     "can": "users.update",
     "title": "Admin",
-    "text": "The cog opens Admin, where you give colleagues a role and a team. Colleagues without that right do not see it."
+    "text": "The cog opens Admin, where you give colleagues a role and a team."
   },
   {
     "id": "tips-per-page",
@@ -62,7 +63,7 @@
     "target": "page-title",
     "cannot": "budgets.create",
     "title": "Budgets",
-    "text": "For every customer, how much of a budget is used and what is left. Account managers can create budgets on this page. You can view all existing budgets and open one for its periods and entries."
+    "text": "For every customer, how much of a budget is used and what is left. You can view all existing budgets and open one for its periods and entries."
   },
   {
     "id": "overtime-teams",
@@ -78,7 +79,7 @@
     "target": "page-title",
     "cannot": "overtimes.approve",
     "title": "Overtime",
-    "text": "An entry before 8:00, after 18:00 or in the weekend can be marked as overtime. Team leads accept it. Here you see the overtime of your team and whether it has been accepted."
+    "text": "An entry before 8:00, after 18:00 or in the weekend can be marked as overtime. Here you see the overtime of your team and whether it has been accepted."
   },
   {
     "id": "overtime-accept",
@@ -102,7 +103,7 @@
     "target": "page-title",
     "cannot": "entries.update_from_others",
     "title": "Entries",
-    "text": "All entries of a month in one list, with an export. You can change your own entries. Finance and admins correct those of colleagues."
+    "text": "All entries of a month in one list, with an export. You can change your own entries."
   },
   {
     "id": "customers-create",
@@ -118,7 +119,7 @@
     "target": "page-title",
     "cannot": "customers.create",
     "title": "Customers",
-    "text": "Every customer with its color and tracked domains: the websites and email domains that link work to that customer. Admins add customers and their tracked domains. You can look them up."
+    "text": "Every customer with its color and tracked domains: the websites and email domains that link work to that customer. You can look them up."
   },
   {
     "id": "team-overview",
@@ -131,6 +132,7 @@
     "id": "admin-users",
     "page": "admin-users",
     "target": "page-title",
+    "can": "users.update",
     "title": "Users",
     "text": "Give colleagues a role and a team. Their role decides what they can do in Timatic."
   },
@@ -138,6 +140,7 @@
     "id": "admin-roles",
     "page": "admin-roles",
     "target": "page-title",
+    "can": "roles.update",
     "title": "Roles",
     "text": "Open a role to decide which permissions it has. Everyone with that role gets them."
   }
