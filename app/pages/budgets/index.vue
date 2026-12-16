@@ -7,7 +7,7 @@
         <div class="flex mb-6 font-rubik justify-between">
           <div class="w-1/3">
             <div class="flex justify-start mb-4">
-              <div class="text-2xl font-bold leading-8">{{ $t('budgets') }}</div>
+              <div class="text-2xl font-bold leading-8" data-tip="page-title">{{ $t('budgets') }}</div>
             </div>
           </div>
           <div class="w-2/3 flex justify-end items-center">
@@ -25,7 +25,7 @@
               </div>
               <label for="closed">{{ $t('closedBudgets') }}</label>
             </div>
-            <div v-if="canCreateBudget" class="pl-4">
+            <div v-if="canCreateBudget" class="pl-4" data-tip="create-budget">
               <button class="bg-action-button py-2 px-10 rounded text-white font-medium h-12" @click="openCreateBudgetModal = true">
                 {{ $t('create') }}
               </button>

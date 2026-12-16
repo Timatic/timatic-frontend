@@ -15,12 +15,13 @@
             </p>
             <button
               class="border border-input-border py-2 px-5 rounded font-normal h-12 text-action-button whitespace-nowrap"
+              data-tip="sources"
               @click="showModal.integrations = true"
             >
               {{ $t('manageSources') }}
             </button>
           </div>
-          <div class="overflow-auto h-90 pr-4 pt-2">
+          <div class="overflow-auto h-90 pr-4 pt-2" data-tip="suggestions">
             <transition-group name="suggestions" tag="div" class="relative">
               <div v-for="suggestion in visibleSuggestions" :key="suggestion.id" class="suggestions-item">
                 <suggestion-card :suggestion="suggestion" @modal="showSuggestionModal" />
@@ -47,7 +48,7 @@
                 {{ longDisplayDate }}
               </p>
             </div>
-            <div class="w-2/3 px-2">
+            <div class="w-2/3 px-2" data-tip="days">
               <date-picker ref="datepicker" v-model="displayDate" />
             </div>
           </div>
@@ -59,6 +60,7 @@
               <button
                 class="px-10 pt-3 rounded w-full flex justify-center text-center text-white font-medium h-12"
                 :class="{'cursor-not-allowed bg-divider-gray': displayDateIsLocked, 'bg-action-button': !displayDateIsLocked}"
+                data-tip="add-activity"
                 @click="calendarEvent=null; showModal.create=!displayDateIsLocked"
               >
                 {{ $t('addActivity') }}

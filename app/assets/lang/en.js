@@ -241,5 +241,17 @@ export default {
   filter: 'Filter',
   grouping: 'Grouping',
   splitBy: 'Split by',
-  splitByHint: 'Adds a sub-row per selected item inside each group.'
+  splitByHint: 'Adds a sub-row per selected item inside each group.',
+  tips: {
+    label: 'Tips',
+    show: 'Show tips',
+    progress: '{number} of {total}',
+    previous: 'Previous',
+    next: 'Next',
+    finish: 'Done',
+    minimize: 'Minimize the tips',
+    restore: 'Show the tips again',
+    close: 'Close the tips',
+    showOnPage: 'Show on page'
+  }
 }

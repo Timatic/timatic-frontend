@@ -56,11 +56,12 @@
           :aria-label="$t('admin.title')"
           class="mr-6 hover:text-page-title"
           :class="route.path.startsWith('/admin/') ? 'text-page-title' : 'text-filter-text'"
+          data-tip="nav-admin"
         >
           <CogIcon />
         </NuxtLink>
         <VMenu :distance="8" placement="bottom-end">
-          <div class="flex items-center cursor-pointer">
+          <div class="flex items-center cursor-pointer" data-tip="user-menu">
             <div class="flex justify-center text-label items-center bg-avatar w-12 h-12 rounded-full mr-3">
               <span>{{ initials(userFullName) }}</span>
             </div>
@@ -73,6 +74,15 @@
           </div>
 
           <template #popper>
+            <button
+              v-if="tipsStore.tipsOf(page).length"
+              v-close-popper
+              type="button"
+              class="block w-full px-4 py-2 text-left text-sm text-page-title hover:bg-background"
+              @click="tipsStore.showTipsOf(page)"
+            >
+              {{ $t('tips.show') }}
+            </button>
             <button
               v-close-popper
               type="button"
@@ -92,21 +102,26 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter, useRoute } from '#app'
+import { useRouteBaseName } from '#i18n'
 import { useExtensions } from '~/utils/extensions'
 import { useAdminMenu } from '~/utils/adminMenu'
 import { initials } from '~/utils/filters'
 import CogIcon from '~/assets/svg/cog.svg'
 import { useAuthStore } from '~/stores/auth'
+import { useTipsStore } from '~/stores/tips'
 import { useUsersStore } from '~/stores/users'
 
 const router = useRouter()
 const route = useRoute()
+const getRouteBaseName = useRouteBaseName()
 const authStore = useAuthStore()
+const tipsStore = useTipsStore()
 const usersStore = useUsersStore()
 const extensions = useExtensions()
 const adminMenu = useAdminMenu()
 
 const position = ref('')
+const page = computed(() => getRouteBaseName(route))
 
 const userFullName = computed(() => {
   const user = usersStore.getCurrentUser

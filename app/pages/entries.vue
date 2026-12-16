@@ -7,7 +7,7 @@
         <div class="px-8 pt-8">
           <div class="flex justify-between items-center pb-4">
             <div class="text-2xl leading-8 text-page-title font-bold w-1/3">
-              {{ $t('entries') }}
+              <span data-tip="page-title">{{ $t('entries') }}</span>
             </div>
             <div class="w-1/3 flex justify-end">
               <button v-if="usersStore.canReadEntries" class="border border-input-border py-2 px-5 rounded font-normal h-12 mr-4" @click="showExportModal = true">
