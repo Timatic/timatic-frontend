@@ -13,7 +13,7 @@
           </div>
           <div class="p-8">
             <div class="flex justify-between items-center pb-4">
-              <div class="text-2xl leading-8 text-page-title font-bold w-1/3">
+              <div class="text-2xl leading-8 text-page-title font-bold w-1/3" data-intro="page-title">
                 {{ $t('teamOverview') }}
               </div>
               <div class="w-1/3 text-right flex justify-end">

@@ -6,7 +6,7 @@
       <div class="page-margins page-width min-h-screen  text-page-title">
         <div class="px-8 pt-8">
           <div class="flex justify-between items-center pb-4">
-            <div class="text-2xl leading-8 text-page-title font-bold w-1/3">
+            <div class="text-2xl leading-8 text-page-title font-bold w-1/3" data-intro="page-title">
               {{ $t('entries') }}
             </div>
             <div class="w-1/3 flex justify-end">

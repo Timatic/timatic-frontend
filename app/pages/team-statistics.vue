@@ -6,7 +6,7 @@
       <div class="page-margins page-width min-h-screen">
         <div class="p-8">
           <div class="flex justify-between items-center pb-4">
-            <div id="team-selector" class="w-1/3 flex items-center justify-start">
+            <div id="team-selector" class="w-1/3 flex items-center justify-start" data-intro="team-selector">
               <vue-select
                 v-model="team"
                 :options="teamsWithUsers"

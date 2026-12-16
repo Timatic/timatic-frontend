@@ -15,7 +15,6 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : (currentRoute('/budgets/') || currentRoute(`/budgets/${route.params.id}/`)) }"
-          data-intro="nav-budgets"
           @click="link('/budgets/')"
         >
           {{ $t('budgets') }}
@@ -23,7 +22,6 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : (currentRoute('/overtime/') || currentRoute(`/overtime/${route.params.id}/`)) }"
-          data-intro="nav-overtime"
           @click="link(overtimeLink)"
         >
           {{ $t('overtime') }}
@@ -31,7 +29,6 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : currentRoute('/team-statistics/') }"
-          data-intro="nav-team-overview"
           @click="link('/team-statistics/')"
         >
           {{ $t('teamOverview') }}
@@ -39,7 +36,6 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : (currentRoute('/customers/') || currentRoute(`/customers/${route.params.id}/`)) }"
-          data-intro="nav-customers"
           @click="link('/customers/')"
         >
           {{ $t('customers') }}
@@ -47,7 +43,6 @@
         <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : (currentRoute('/entries/') || currentRoute(`/entries/${route.params.id}/`)) }"
-          data-intro="nav-entries"
           @click="link('/entries/')"
         >
           {{ $t('entries') }}

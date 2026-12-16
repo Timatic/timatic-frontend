@@ -252,12 +252,13 @@ export default {
     minimize: 'Minimize the tips',
     restore: 'Show the tips again',
     close: 'Close the tips',
-    open: 'Open {page}',
+    showOnPage: 'Show on page',
+    showOn: 'Show on {page}',
     welcome: {
       title: 'Welcome to Timatic',
       text: 'Timatic turns signals from the tools you already use into suggestions for your timesheet. These tips show you around, and you can keep working while they are open.',
       extraRights: 'Besides logging your own time, your role lets you do what a colleague who only logs time cannot:',
-      ownTime: 'Your role is for logging your own time and looking up budgets, customers and overtime. Creating budgets, accepting overtime and managing users is up to colleagues with more rights, such as an admin.'
+      ownTime: 'Your role is for logging your own time and looking things up. Account managers create budgets, team leads accept overtime, finance corrects the entries of colleagues and admins manage customers and users.'
     },
     rights: {
       budgets: 'create budgets',
@@ -288,24 +289,28 @@ export default {
     budgets: {
       title: 'Budgets',
       text: 'For every customer, how much of a budget is used and what is left. Open a budget for its periods and entries.',
-      create: 'Your role can create a budget with Create.',
-      update: 'Your role can also edit or close a budget from its own page.'
+      canCreate: 'You can create a budget on this page with Create.',
+      cannotCreate: 'Account managers create budgets on this page. You can view all existing budgets.',
+      canUpdate: 'On the page of a budget you can also edit or close it.'
     },
     overtime: {
       title: 'Overtime',
       text: 'An entry before 8:00, after 18:00 or in the weekend can be marked as overtime.',
-      approve: 'Your role accepts it: pick a team, select the overtime and press Accept.',
-      team: 'Here you see the overtime of your team and whether it has been accepted.'
+      canApprove: 'You accept it: pick a team, select the overtime and press Accept. Your own overtime is accepted by someone else.',
+      cannotApprove: 'Team leads accept it. Here you see the overtime of your team and whether it has been accepted.'
     },
     entries: {
       title: 'Entries',
-      text: 'The entries of a month in one list, with an export.',
-      fromOthers: 'Your role can also correct the entries of colleagues.'
+      text: 'All entries of a month in one list, with an export.',
+      canUpdateFromOthers: 'You can also correct the entries of colleagues.',
+      cannotUpdateFromOthers: 'You can change your own entries. Finance and admins correct those of colleagues.'
     },
     customers: {
       title: 'Customers',
       text: 'Every customer with its color and tracked domains: the websites and email domains that link work to that customer.',
-      create: 'Your role can add a customer with New customer.'
+      canCreate: 'You can add a customer on this page with New customer.',
+      cannotCreate: 'Admins add customers and their tracked domains. You can look them up.',
+      canUpdate: 'On the page of a customer you can edit it and add tracked domains.'
     },
     teamOverview: {
       title: 'Team overview',
@@ -313,6 +318,7 @@ export default {
     },
     admin: {
       title: 'Admin',
+      text: 'The cog opens Admin, where Timatic is set up for everyone. Colleagues without these rights do not see it.',
       users: 'Under Users you give colleagues a role and a team.',
       roles: 'Under Roles you decide which permissions each role has.'
     },

@@ -13,19 +13,25 @@ const EXTRA_RIGHTS = [
 ]
 
 /**
- * The steps of the introduction for whoever is signed in. Their permissions decide which steps
- * there are and what a step says, so someone who only logs time and an admin each read about what
- * they can do themselves, and the welcome step spells out the difference.
+ * The steps of the introduction for whoever is signed in. Wherever a page shows something only to
+ * some roles, the step says so in the reader's terms: what they can do there, or which role does it
+ * (named after the roles every installation starts with) and what they can do instead.
  *
  * A step names the page it is about and the elements there to point at, by their `data-intro`
- * attribute: the first one on screen gets the highlight. Its title is `introduction.<id>.title`;
- * `paragraphs` and `list` are i18n keys, filled in with `params`.
+ * attribute: the first one on the page is pointed at. A step without a page points at something
+ * every page has. Its title is `introduction.<id>.title`; `paragraphs` and `list` are i18n keys,
+ * filled in with `params`.
  *
- * @param {{ can: (permission: string) => boolean, teamId?: string, entryLockDate?: import('moment').Moment }} user
+ * @param {{ can: (permission: string) => boolean, teamId?: string, entryLockDate?: import('moment').Moment, hasAdminMenu: boolean }} user
  */
 export function introductionSteps (user) {
   const extraRights = EXTRA_RIGHTS.filter(([permission]) => user.can(permission)).map(([, key]) => key)
   const lockDate = user.entryLockDate?.isValid() ? user.entryLockDate.format('D MMMM YYYY') : null
+
+  /**
+   * One of two texts, depending on whether the reader has the permission; null leaves it out.
+   */
+  const either = (permission, canKey, cannotKey = null) => user.can(permission) ? canKey : cannotKey
 
   return [
     {
@@ -39,7 +45,7 @@ export function introductionSteps (user) {
     {
       id: 'suggestions',
       page: HOME,
-      targets: ['suggestions'],
+      targets: ['suggestion-cards', 'suggestions'],
       paragraphs: ['introduction.suggestions.text']
     },
     {
@@ -58,51 +64,52 @@ export function introductionSteps (user) {
       id: 'days',
       page: HOME,
       targets: ['days'],
-      paragraphs: ['introduction.days.text', ...(lockDate ? ['introduction.days.locked'] : [])],
+      paragraphs: ['introduction.days.text', lockDate ? 'introduction.days.locked' : null],
       params: { date: lockDate }
     },
     {
       id: 'budgets',
       page: { path: '/budgets/', label: 'budgets' },
-      targets: ['create-budget', 'nav-budgets'],
+      targets: ['create-budget', 'page-title'],
       paragraphs: [
         'introduction.budgets.text',
-        ...(user.can('budgets.create') ? ['introduction.budgets.create'] : []),
-        ...(user.can('budgets.update') ? ['introduction.budgets.update'] : [])
+        either('budgets.create', 'introduction.budgets.canCreate', 'introduction.budgets.cannotCreate'),
+        either('budgets.update', 'introduction.budgets.canUpdate')
       ]
     },
     overtimeStep(user),
     {
       id: 'entries',
       page: { path: '/entries/', label: 'entries' },
-      targets: ['nav-entries'],
+      targets: ['page-title'],
       paragraphs: [
         'introduction.entries.text',
-        ...(user.can('entries.update_from_others') ? ['introduction.entries.fromOthers'] : [])
+        either('entries.update_from_others', 'introduction.entries.canUpdateFromOthers', 'introduction.entries.cannotUpdateFromOthers')
       ]
     },
     {
       id: 'customers',
       page: { path: '/customers/', label: 'customers' },
-      targets: ['create-customer', 'nav-customers'],
+      targets: ['create-customer', 'page-title'],
       paragraphs: [
         'introduction.customers.text',
-        ...(user.can('customers.create') ? ['introduction.customers.create'] : [])
+        either('customers.create', 'introduction.customers.canCreate', 'introduction.customers.cannotCreate'),
+        either('customers.update', 'introduction.customers.canUpdate')
       ]
     },
     {
       id: 'teamOverview',
       page: { path: '/team-statistics/', label: 'teamOverview' },
-      targets: ['nav-team-overview'],
+      targets: ['team-selector'],
       paragraphs: ['introduction.teamOverview.text']
     },
-    ...(user.can('users.update') || user.can('roles.update') ? [adminStep(user)] : []),
+    ...(user.hasAdminMenu ? [adminStep(either)] : []),
     {
       id: 'done',
       targets: ['user-menu'],
       paragraphs: ['introduction.done.text']
     }
-  ]
+  ].map(step => ({ ...step, paragraphs: step.paragraphs.filter(Boolean) }))
 }
 
 /**
@@ -116,19 +123,19 @@ function overtimeStep (user) {
   return {
     id: 'overtime',
     page: path ? { path, label: 'overtime' } : null,
-    targets: ['nav-overtime'],
-    paragraphs: ['introduction.overtime.text', canApprove ? 'introduction.overtime.approve' : 'introduction.overtime.team']
+    targets: path ? ['page-title'] : [],
+    paragraphs: ['introduction.overtime.text', canApprove ? 'introduction.overtime.canApprove' : 'introduction.overtime.cannotApprove']
   }
 }
 
-function adminStep (user) {
+function adminStep (either) {
   return {
     id: 'admin',
-    page: { path: '/admin/users/', label: 'admin.title' },
     targets: ['nav-admin'],
     paragraphs: [
-      ...(user.can('users.update') ? ['introduction.admin.users'] : []),
-      ...(user.can('roles.update') ? ['introduction.admin.roles'] : [])
+      'introduction.admin.text',
+      either('users.update', 'introduction.admin.users'),
+      either('roles.update', 'introduction.admin.roles')
     ]
   }
 }

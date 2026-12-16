@@ -7,7 +7,7 @@
         <div class="flex mb-6 font-rubik justify-between">
           <div class="w-1/3">
             <div class="flex justify-start mb-4">
-              <div class="text-2xl font-bold leading-8">{{ $t('budgets') }}</div>
+              <div class="text-2xl font-bold leading-8" data-intro="page-title">{{ $t('budgets') }}</div>
             </div>
           </div>
           <div class="w-2/3 flex justify-end items-center">

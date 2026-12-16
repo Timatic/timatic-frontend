@@ -6,7 +6,7 @@
       <div class="page-margins page-width min-h-screen">
         <div class="p-8">
           <div class="flex justify-between items-center pb-4">
-            <div class="text-2xl leading-8 text-page-title font-bold w-1/3 flex items-center justify-start">
+            <div class="text-2xl leading-8 text-page-title font-bold w-1/3 flex items-center justify-start" data-intro="page-title">
               <ArrowBack @click="goBack" />
               <div class="ml-3">{{ team.name }}</div>
             </div>

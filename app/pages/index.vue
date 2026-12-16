@@ -22,7 +22,7 @@
             </button>
           </div>
           <div class="overflow-auto h-90 pr-4 pt-2">
-            <transition-group name="suggestions" tag="div" class="relative">
+            <transition-group name="suggestions" tag="div" class="relative" data-intro="suggestion-cards">
               <div v-for="suggestion in visibleSuggestions" :key="suggestion.id" class="suggestions-item">
                 <suggestion-card :suggestion="suggestion" @modal="showSuggestionModal" />
               </div>

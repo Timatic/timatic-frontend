@@ -1,4 +1,5 @@
 import { test, expect } from './support/api'
+import { entrySuggestion, activity } from './support/factories'
 
 const ADMIN_PERMISSIONS = ['budgets.create', 'budgets.update', 'overtimes.approve', 'entries.update_from_others', 'customers.create', 'users.update', 'roles.update']
 
@@ -16,26 +17,48 @@ function settings (attributes = {}) {
   return { data: { id: 'settings', type: 'settings', attributes: { defaultHourlyRate: null, descriptionIsOptionalWithTicket: false, ...attributes } } }
 }
 
-/**
- * The highlight follows its element frame by frame, so it may still be on its way there.
- */
-async function expectHighlightAround (page, target) {
-  await expect(async () => {
-    const highlight = await page.locator('.introduction-highlight').boundingBox()
-    const element = await page.locator(`[data-intro="${target}"]`).boundingBox()
+async function next (tips, times = 1) {
+  for (let step = 0; step < times; step++) {
+    await tips.getByRole('button', { name: 'Next' }).click()
+  }
+}
 
-    expect(highlight.x).toBeLessThan(element.x)
-    expect(highlight.y).toBeLessThan(element.y)
-    expect(highlight.x + highlight.width).toBeGreaterThan(element.x + element.width)
-    expect(highlight.y + highlight.height).toBeGreaterThan(element.y + element.height)
+/**
+ * Beside the element on any side, without covering it, with the arrow aimed at it. The panel
+ * follows its element frame by frame, so it may still be on its way there.
+ */
+async function expectPointingAt (page, target) {
+  await expect(async () => {
+    const panel = await page.getByRole('complementary', { name: 'Tips' }).boundingBox()
+    const arrow = await page.locator('.introduction-arrow').boundingBox()
+    const element = await page.locator(`[data-intro="${target}"]`).boundingBox()
+    const isAboveOrBelow = panel.y >= element.y + element.height || panel.y + panel.height <= element.y
+    const isBeside = panel.x >= element.x + element.width || panel.x + panel.width <= element.x
+
+    expect(isAboveOrBelow || isBeside).toBe(true)
+    if (isAboveOrBelow) {
+      expect(arrow.x + arrow.width / 2).toBeGreaterThan(element.x)
+      expect(arrow.x + arrow.width / 2).toBeLessThan(element.x + element.width)
+    } else {
+      expect(arrow.y + arrow.height / 2).toBeGreaterThan(element.y)
+      expect(arrow.y + arrow.height / 2).toBeLessThan(element.y + element.height)
+    }
   }).toPass({ timeout: 5000 })
+}
+
+async function expectInItsCorner (page) {
+  await expect(page.locator('.introduction-arrow')).toHaveCount(0)
+  const panel = await page.getByRole('complementary', { name: 'Tips' }).boundingBox()
+  const viewport = page.viewportSize()
+  expect(viewport.width - (panel.x + panel.width)).toBeLessThan(30)
+  expect(viewport.height - (panel.y + panel.height)).toBeLessThan(30)
 }
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-10T15:00:00+01:00'))
 })
 
-test('opens by itself where the installation asks for it, and leaves the page usable', async ({ page, api }) => {
+test('tells someone who only logs time who does what, and points at a tip only when asked', async ({ page, api }) => {
   api.respond('GET /settings', settings({ opensIntroduction: true }))
   api.respond('GET /me', signedInWith([]))
 
@@ -43,30 +66,47 @@ test('opens by itself where the installation asks for it, and leaves the page us
   const tips = page.getByRole('complementary', { name: 'Tips' })
   await expect(tips).toContainText('Welcome to Timatic')
   await expect(tips).toContainText('1 of 11')
-  await expect(tips).toContainText('Creating budgets, accepting overtime and managing users is up to colleagues with more rights')
+  await expect(tips).toContainText('Account managers create budgets, team leads accept overtime')
+  await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0)
 
-  await tips.getByRole('button', { name: 'Next' }).click()
+  await next(tips)
   await expect(tips).toContainText('Suggested activities')
-  await expect(page.locator('.introduction-highlight')).toBeVisible()
-  await expectHighlightAround(page, 'suggestions')
-
+  await expectInItsCorner(page)
   await page.getByRole('button', { name: 'Calendar' }).click()
   await expect(page.locator('#calendar-container')).toBeVisible()
-  await expect(tips).toContainText('Suggested activities')
 
-  await tips.getByRole('button', { name: 'Next' }).click()
-  await tips.getByRole('button', { name: 'Next' }).click()
-  await tips.getByRole('button', { name: 'Next' }).click()
-  await expect(tips).toContainText('Your week')
+  await tips.getByRole('button', { name: 'Show on page' }).click()
+  await expectPointingAt(page, 'suggestions')
+  await expect(tips.getByRole('button', { name: 'Show on page' })).toHaveCount(0)
+
+  await next(tips)
+  await expect(tips).toContainText('Manage sources shows')
+  await expectPointingAt(page, 'sources')
+
+  await next(tips, 2)
   await expect(tips).toContainText('Days before 1 November 2026 are locked')
-  await expectHighlightAround(page, 'days')
+  await expectPointingAt(page, 'days')
 
-  await tips.getByRole('button', { name: 'Next' }).click()
-  await expect(tips).toContainText('Budgets')
-  await expect(tips).not.toContainText('Your role can create a budget')
-  await tips.getByRole('button', { name: 'Next' }).click()
-  await expect(tips).toContainText('Here you see the overtime of your team')
-  await expect(tips.getByRole('button', { name: 'Open Overtime' })).toBeVisible()
+  await next(tips)
+  await expect(tips).toContainText('Account managers create budgets on this page. You can view all existing budgets.')
+  await expect(tips).not.toContainText('You can create a budget')
+  await expectInItsCorner(page)
+
+  await tips.getByRole('button', { name: 'Show on Budgets' }).click()
+  await expect(page).toHaveURL(/\/budgets\/$/)
+  await expectPointingAt(page, 'page-title')
+
+  await next(tips)
+  await expect(tips).toContainText('Team leads accept it. Here you see the overtime of your team')
+  await expectInItsCorner(page)
+  await expect(tips.getByRole('button', { name: 'Show on Overtime' })).toBeVisible()
+
+  await next(tips)
+  await expect(tips).toContainText('You can change your own entries. Finance and admins correct those of colleagues.')
+  await next(tips)
+  await expect(tips).toContainText('Admins add customers and their tracked domains. You can look them up.')
+  await next(tips, 2)
+  await expect(tips).toContainText('That\'s it')
 })
 
 test('tells an admin what their role adds and points at it on its own page', async ({ page, api }) => {
@@ -85,24 +125,41 @@ test('tells an admin what their role adds and points at it on its own page', asy
     'give colleagues a role and a team',
     'decide what each role may do'
   ])
+  await expect(page.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin/users/')
 
-  for (let step = 1; step < 6; step++) {
-    await tips.getByRole('button', { name: 'Next' }).click()
-  }
-  await expect(tips).toContainText('Your role can create a budget with Create.')
-  await expectHighlightAround(page, 'nav-budgets')
-
-  await tips.getByRole('button', { name: 'Open Budgets' }).click()
+  await next(tips, 5)
+  await expect(tips).toContainText('You can create a budget on this page with Create.')
+  await expect(tips).toContainText('On the page of a budget you can also edit or close it.')
+  await tips.getByRole('button', { name: 'Show on Budgets' }).click()
   await expect(page).toHaveURL(/\/budgets\/$/)
-  await expect(tips.getByRole('button', { name: 'Open Budgets' })).toBeHidden()
-  await expectHighlightAround(page, 'create-budget')
+  await expectPointingAt(page, 'create-budget')
 
-  await tips.getByRole('button', { name: 'Next' }).click()
-  await expect(tips).toContainText('Your role accepts it')
-  for (let step = 7; step < 11; step++) {
-    await tips.getByRole('button', { name: 'Next' }).click()
-  }
+  await next(tips)
+  await expect(tips).toContainText('You accept it: pick a team, select the overtime and press Accept.')
+  await next(tips)
+  await expect(tips).toContainText('You can also correct the entries of colleagues.')
+  await next(tips)
+  await expect(tips).toContainText('You can add a customer on this page with New customer.')
+  await next(tips, 2)
   await expect(tips).toContainText('Under Roles you decide which permissions each role has.')
+  await tips.getByRole('button', { name: 'Show on page' }).click()
+  await expectPointingAt(page, 'nav-admin')
+})
+
+test('points at the suggestion cards rather than the column around them', async ({ page, api }) => {
+  api.respond('GET /settings', settings({ opensIntroduction: true }))
+  api.respond('GET /entry-suggestions', {
+    data: [entrySuggestion({ id: '50', activityIds: ['500'] })],
+    included: [activity({ id: '500' })]
+  })
+
+  await page.goto('/?date=2026-12-10')
+  const tips = page.getByRole('complementary', { name: 'Tips' })
+  await next(tips)
+  await expect(page.locator('.activity-card')).toBeVisible()
+  await tips.getByRole('button', { name: 'Show on page' }).click()
+
+  await expectPointingAt(page, 'suggestion-cards')
 })
 
 test('stays closed once closed, and opens again from the user menu', async ({ page, api }) => {
@@ -133,5 +190,4 @@ test('does not open by itself where the installation does not ask for it', async
   await expect(page.getByText('Robin Tester')).toBeVisible()
 
   await expect(page.getByRole('complementary', { name: 'Tips' })).toBeHidden()
-  await expect(page.locator('.introduction-highlight')).toBeHidden()
 })
