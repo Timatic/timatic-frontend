@@ -17,8 +17,8 @@
     "id": "sources",
     "page": "index",
     "target": "sources",
-    "title": "Sources",
-    "text": "Manage sources shows which tools feed your suggestions, and how to connect the ones that are not active yet."
+    "title": "Connect your sources",
+    "text": "Connect as many sources as you can. They feed your suggestions, so the more you connect, the easier tracking your time becomes. Without sources, Timatic has nothing to suggest."
   },
   {
     "id": "add-activity",

@@ -53,7 +53,7 @@ test('moves the tips next to their element until the page changes', async ({ pag
   await tips.getByRole('button', { name: 'Show on page' }).click()
   await expect(tipsOnPage).toContainText('Suggested activities')
   await tips.getByRole('button', { name: 'Next' }).click()
-  await expect(tipsOnPage).toContainText('Manage sources shows')
+  await expect(tipsOnPage).toContainText('Connect as many sources as you can')
 
   await page.getByText('Budgets', { exact: true }).click()
   await expect(tips).toContainText('Budgets')
