@@ -17,22 +17,22 @@
     "id": "sources",
     "page": "index",
     "target": "sources",
-    "title": "Sources",
-    "text": "Manage sources shows which tools feed your suggestions, and how to connect the ones that are not active yet."
+    "title": "Connect your sources",
+    "text": "Connect as many sources as you can. They feed your suggestions, so the more you connect, the easier tracking your time becomes. Without sources, Timatic has nothing to suggest."
   },
   {
-    "id": "add-activity",
+    "id": "calendar",
     "page": "index",
-    "target": "add-activity",
-    "title": "Add activity",
-    "text": "Log time that no source picked up. In an entry, pick a customer to see its tickets, or type a ticket number to look one up. In the calendar view you can also drag to create an entry."
+    "target": "calendar-view",
+    "title": "Your day as a calendar",
+    "text": "Switch to the calendar to see your entries on a timeline. Drag an entry to move it, or pull its bottom edge to make it longer or shorter. Drag over an empty spot to create a new one."
   },
   {
     "id": "days",
     "page": "index",
     "target": "days",
     "title": "Your week",
-    "text": "Pick a day to see its suggestions and entries. A dot marks a day with suggestions you have not used yet. A lock marks a day on which you can no longer add or change entries."
+    "text": "Pick a day to see its suggestions and entries. A day fills up with blue as you book time on it, and is full at 8 hours. A dot marks a day with suggestions you have not used yet. A lock marks a day on which you can no longer add or change entries."
   },
   {
     "id": "admin",

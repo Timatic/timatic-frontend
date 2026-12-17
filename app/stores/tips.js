@@ -7,7 +7,6 @@ export const useTipsStore = defineStore('tips', () => {
   const usersStore = useUsersStore()
   const readTipIds = ref([])
   const isMinimized = ref(false)
-  const requestedPage = ref(null)
 
   const storageKey = computed(() => usersStore.getCurrentUser.id ? 'timatic.tips.' + usersStore.getCurrentUser.id : null)
 
@@ -15,7 +14,6 @@ export const useTipsStore = defineStore('tips', () => {
     const saved = JSON.parse(window.localStorage.getItem(key)) ?? {}
     readTipIds.value = saved.readTipIds ?? []
     isMinimized.value = saved.isMinimized ?? false
-    requestedPage.value = null
   }, { immediate: true })
 
   watch([readTipIds, isMinimized], () => {
@@ -44,9 +42,8 @@ export const useTipsStore = defineStore('tips', () => {
 
   function showTipsOf (page) {
     markUnread(tipsOf(page))
-    requestedPage.value = page
     isMinimized.value = false
   }
 
-  return { isMinimized, requestedPage, tipsOf, isRead, markRead, markUnread, showTipsOf }
+  return { isMinimized, tipsOf, isRead, markRead, markUnread, showTipsOf }
 })

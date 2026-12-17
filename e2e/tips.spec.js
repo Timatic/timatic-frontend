@@ -1,10 +1,7 @@
 import { test, expect } from './support/api'
 import { currentUser } from './support/factories'
 
-const OPENS_TIPS = { data: { id: 'settings', type: 'settings', attributes: { opensIntroduction: true } } }
-
-test('shows every tip of a page once', async ({ page, api }) => {
-  api.respond('GET /settings', OPENS_TIPS)
+test('shows every tip of a page once', async ({ page }) => {
   const tips = page.getByRole('complementary', { name: 'Tips' })
 
   await page.goto('/budgets/')
@@ -17,8 +14,7 @@ test('shows every tip of a page once', async ({ page, api }) => {
   await expect(tips).toBeHidden()
 })
 
-test('goes back to the previous tip', async ({ page, api }) => {
-  api.respond('GET /settings', OPENS_TIPS)
+test('goes back to the previous tip', async ({ page }) => {
   const tips = page.getByRole('complementary', { name: 'Tips' })
 
   await page.goto('/')
@@ -34,7 +30,6 @@ for (const { role, permissions, text } of [
   { role: 'someone who cannot create budgets', permissions: [], text: 'You can view all existing budgets' }
 ]) {
   test(`tells ${role} what they can do with budgets`, async ({ page, api }) => {
-    api.respond('GET /settings', OPENS_TIPS)
     api.respond('GET /me', currentUser({ permissions }))
 
     await page.goto('/budgets/')
@@ -43,8 +38,7 @@ for (const { role, permissions, text } of [
   })
 }
 
-test('moves the tips next to their element until the page changes', async ({ page, api }) => {
-  api.respond('GET /settings', OPENS_TIPS)
+test('moves the tips next to their element until the page changes', async ({ page }) => {
   const tips = page.getByRole('complementary', { name: 'Tips' })
   const tipsOnPage = page.locator('.v-popper__popper--shown').filter({ has: tips })
 
@@ -53,15 +47,14 @@ test('moves the tips next to their element until the page changes', async ({ pag
   await tips.getByRole('button', { name: 'Show on page' }).click()
   await expect(tipsOnPage).toContainText('Suggested activities')
   await tips.getByRole('button', { name: 'Next' }).click()
-  await expect(tipsOnPage).toContainText('Manage sources shows')
+  await expect(tipsOnPage).toContainText('Connect as many sources as you can')
 
   await page.getByText('Budgets', { exact: true }).click()
   await expect(tips).toContainText('Budgets')
   await expect(tipsOnPage).toHaveCount(0)
 })
 
-test('stays minimized after a reload', async ({ page, api }) => {
-  api.respond('GET /settings', OPENS_TIPS)
+test('stays minimized after a reload', async ({ page }) => {
   const tips = page.getByRole('complementary', { name: 'Tips' })
 
   await page.goto('/budgets/')
@@ -72,13 +65,13 @@ test('stays minimized after a reload', async ({ page, api }) => {
   await expect(tips).toBeVisible()
 })
 
-test('opens tips only on request where the installation does not open them', async ({ page, api }) => {
+test('shows the tips of a page again on request', async ({ page }) => {
   const tips = page.getByRole('complementary', { name: 'Tips' })
 
   await page.goto('/budgets/')
-  await expect.poll(() => api.callsTo('GET /settings')).toHaveLength(1)
-  await page.getByText('Robin Tester').click()
+  await tips.getByRole('button', { name: 'Close the tips' }).click()
   await expect(tips).toBeHidden()
+  await page.getByText('Robin Tester').click()
   await page.getByRole('button', { name: 'Show tips' }).click()
 
   await expect(tips).toContainText('Budgets')

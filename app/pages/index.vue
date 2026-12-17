@@ -60,7 +60,6 @@
               <button
                 class="px-10 pt-3 rounded w-full flex justify-center text-center text-white font-medium h-12"
                 :class="{'cursor-not-allowed bg-divider-gray': displayDateIsLocked, 'bg-action-button': !displayDateIsLocked}"
-                data-tip="add-activity"
                 @click="calendarEvent=null; showModal.create=!displayDateIsLocked"
               >
                 {{ $t('addActivity') }}
@@ -73,6 +72,7 @@
               v-for="view in ['list', 'calendar']"
               :key="view"
               :class="entriesView === view ? 'font-bold text-page-title' : 'text-label'"
+              :data-tip="`${view}-view`"
               @click="entriesView = view"
             >
               {{ $t(view + 'View') }}
