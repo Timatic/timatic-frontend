@@ -70,12 +70,6 @@ export default defineNuxtConfig({
     }
   },
 
-  runtimeConfig: {
-    public: {
-      isLockedAfterDays: 10
-    }
-  },
-
   router: {
     options: {
       strict: false
