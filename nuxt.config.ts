@@ -12,6 +12,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      htmlAttrs: { lang: 'en' },
       title: 'Timatic',
       meta: [
         { charset: 'utf-8' },
