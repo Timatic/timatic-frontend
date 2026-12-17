@@ -21,11 +21,11 @@
     "text": "Connect as many sources as you can. They feed your suggestions, so the more you connect, the easier tracking your time becomes. Without sources, Timatic has nothing to suggest."
   },
   {
-    "id": "add-activity",
+    "id": "calendar",
     "page": "index",
-    "target": "add-activity",
-    "title": "Add activity",
-    "text": "Log time that no source picked up. In an entry, pick a customer to see its tickets, or type a ticket number to look one up. In the calendar view you can also drag to create an entry."
+    "target": "calendar-view",
+    "title": "Your day as a calendar",
+    "text": "Switch to the calendar to see your entries on a timeline. Drag an entry to move it, or pull its bottom edge to make it longer or shorter. Drag over an empty spot to create a new one."
   },
   {
     "id": "days",
