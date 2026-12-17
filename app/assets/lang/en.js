@@ -47,6 +47,7 @@ export default {
   timesheets: 'Timesheets',
   listView: 'List',
   calendarView: 'Calendar',
+  dayIsLocked: 'This day is locked, you can no longer add or change entries',
   noEntriesYet: 'No hours registered yet.\nAdd an activity or pick a suggestion.',
   ticket: 'Ticket',
   meeting: 'Meeting',

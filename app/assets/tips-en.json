@@ -32,7 +32,7 @@
     "page": "index",
     "target": "days",
     "title": "Your week",
-    "text": "Pick a day to see its suggestions and entries. A dot marks a day with suggestions you have not used yet. Once a day is locked, its entries can no longer be changed."
+    "text": "Pick a day to see its suggestions and entries. A dot marks a day with suggestions you have not used yet. A lock marks a day on which you can no longer add or change entries."
   },
   {
     "id": "admin",
