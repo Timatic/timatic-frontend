@@ -78,7 +78,7 @@ class MockedApi {
 }
 
 export const test = base.extend({
-  api: async ({ page }, use) => {
+  api: [async ({ page }, use) => {
     const api = new MockedApi(page)
     await api.start()
 
@@ -86,7 +86,7 @@ export const test = base.extend({
 
     await page.unrouteAll({ behavior: 'ignoreErrors' })
     expect(api.unmockedCalls, 'the app called the api without a mocked response').toEqual([])
-  }
+  }, { auto: true }]
 })
 
 export { expect }

@@ -45,13 +45,11 @@ import { ref, computed, watch } from 'vue'
 import { useRoute } from '#app'
 import { useRouteBaseName } from '#i18n'
 import LightningIcon from '~/assets/svg/lightning.svg'
-import { useSettingsStore } from '~/stores/settings'
 import { useTipsStore } from '~/stores/tips'
 import { useUsersStore } from '~/stores/users'
 
 const route = useRoute()
 const getRouteBaseName = useRouteBaseName()
-const settingsStore = useSettingsStore()
 const tipsStore = useTipsStore()
 const usersStore = useUsersStore()
 
@@ -60,8 +58,7 @@ const isShownOnPage = ref(false)
 const page = computed(() => getRouteBaseName(route))
 const pageTips = computed(() => tipsStore.tipsOf(page.value))
 const tip = computed(() => pageTips.value.find(pageTip => !tipsStore.isRead(pageTip)))
-const isOpen = computed(() => Boolean(usersStore.getCurrentUser.id && tip.value) &&
-  (settingsStore.settings.opensIntroduction || tipsStore.requestedPage === page.value))
+const isOpen = computed(() => Boolean(usersStore.getCurrentUser.id && tip.value))
 const target = computed(() => isShownOnPage.value && tip.value
   ? document.querySelector(`[data-tip="${tip.value.target}"]`)
   : null)
