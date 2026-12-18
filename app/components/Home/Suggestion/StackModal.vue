@@ -15,10 +15,10 @@
         @close-modal="$emit('closeModal', true)"
         @modal="$emit('modal', $event)"
       />
-      <activity
-        v-for="activity in activities"
-        :key="activity.id"
-        :activity="activity"
+      <suggestion-block
+        v-for="suggestionBlock in suggestionBlocks"
+        :key="suggestionBlock.id"
+        :suggestion-block="suggestionBlock"
       />
     </div>
   </div>
@@ -26,7 +26,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted } from 'vue'
-import Activity from './Activity.vue'
+import SuggestionBlock from './SuggestionBlock.vue'
 import CloseIcon from '~/assets/svg/close.svg'
 
 const props = defineProps({
@@ -38,7 +38,7 @@ const props = defineProps({
 
 const emit = defineEmits(['closeModal', 'modal'])
 
-const activities = computed(() => props.suggestion.activities.sortBy('startedAt').all())
+const suggestionBlocks = computed(() => props.suggestion.suggestionBlocks.sortBy('startedAt').all())
 
 function closeOnEscape (e) {
   if (e.code === 'Escape') {

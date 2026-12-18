@@ -1,5 +1,5 @@
 import { test, expect } from './support/api'
-import { entrySuggestion, activity, ticket } from './support/factories'
+import { entrySuggestion, suggestionBlock, ticket } from './support/factories'
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-10T15:00:00+01:00'))
@@ -7,9 +7,9 @@ test.beforeEach(async ({ page }) => {
 
 test('shows the title and link of the ticket while the ticket system has not answered yet', async ({ page, api }) => {
   api.respond('GET /entry-suggestions', {
-    data: [entrySuggestion({ id: '50', attributes: { ticketNumber: 'TIC-9' }, activityIds: ['500'], ticketId: '10042' })],
+    data: [entrySuggestion({ id: '50', attributes: { ticketNumber: 'TIC-9' }, suggestionBlockIds: ['500'], ticketId: '10042' })],
     included: [
-      activity({ id: '500' }),
+      suggestionBlock({ id: '500' }),
       ticket({ id: '10042', attributes: { number: 'TIC-9', title: 'Login fails on Safari', url: 'https://tickets.example/TIC-9' } })
     ]
   })
@@ -24,14 +24,14 @@ test('shows the title and link of the ticket while the ticket system has not ans
 
   await expect(page.locator('#ticketInput .vs__selected')).toHaveText('TIC-9 Login fails on Safari')
   await expect(page.locator('.modal a[href="https://tickets.example/TIC-9"]')).toBeVisible()
-  expect(api.callsTo('GET /entry-suggestions')[0].query).toContain('include=activities.events.source,activities.events.eventType,ticket')
+  expect(api.callsTo('GET /entry-suggestions')[0].query).toContain('include=suggestionBlocks.events.source,suggestionBlocks.events.eventType,ticket')
 })
 
 test('waits for the ticket lookup before saving a suggestion that only knows its ticket number', async ({ page, api }) => {
   const ticketLookup = Promise.withResolvers()
   api.respond('GET /entry-suggestions', {
-    data: [entrySuggestion({ id: '50', attributes: { ticketNumber: 'TIC-9' }, activityIds: ['500'] })],
-    included: [activity({ id: '500', attributes: { title: 'Worked on the login page', isInternal: true } })]
+    data: [entrySuggestion({ id: '50', attributes: { ticketNumber: 'TIC-9' }, suggestionBlockIds: ['500'] })],
+    included: [suggestionBlock({ id: '500', attributes: { title: 'Worked on the login page', isInternal: true } })]
   })
   api.respond('GET /tickets', async (request) => {
     if (!new URL(request.url()).searchParams.has('filter[search]')) {
@@ -61,12 +61,12 @@ test('waits for the ticket lookup before saving a suggestion that only knows its
 test('does not give a suggestion the ticket of another suggestion', async ({ page, api }) => {
   api.respond('GET /entry-suggestions', {
     data: [
-      entrySuggestion({ id: '50', attributes: { ticketNumber: 'TIC-9' }, activityIds: ['500'], ticketId: '10042' }),
-      entrySuggestion({ id: '51', attributes: { ticketNumber: 'TIC-12' }, activityIds: ['501'] })
+      entrySuggestion({ id: '50', attributes: { ticketNumber: 'TIC-9' }, suggestionBlockIds: ['500'], ticketId: '10042' }),
+      entrySuggestion({ id: '51', attributes: { ticketNumber: 'TIC-12' }, suggestionBlockIds: ['501'] })
     ],
     included: [
-      activity({ id: '500' }),
-      activity({ id: '501', attributes: { title: 'Reviewed the invoices', startedAt: '2026-12-10T10:00:00+01:00', endedAt: '2026-12-10T10:30:00+01:00' } }),
+      suggestionBlock({ id: '500' }),
+      suggestionBlock({ id: '501', attributes: { title: 'Reviewed the invoices', startedAt: '2026-12-10T10:00:00+01:00', endedAt: '2026-12-10T10:30:00+01:00' } }),
       ticket({ id: '10042', attributes: { number: 'TIC-9', title: 'Login fails on Safari' } })
     ]
   })

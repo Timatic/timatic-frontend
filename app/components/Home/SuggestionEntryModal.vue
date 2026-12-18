@@ -14,7 +14,7 @@
     :settlement="settlement"
     :description="description"
     :budget="budget"
-    :activities="stackedActivities"
+    :suggestion-blocks="stackedSuggestionBlocks"
     :minutes-spent="suggestion.minutesSpent"
     @close-modal="$emit('closeModal');"
     @entry-saved="onSubmit"
@@ -44,15 +44,15 @@ const suggestionsStore = useSuggestionsStore()
 const customer = ref(customersStore.getById(props.suggestion.customerId))
 const budget = ref(budgetsStore.getById(props.suggestion.budgetId))
 
-const activities = computed(() => props.suggestion.activities.sortBy(activity => activity.startedAt.valueOf()).all())
-const stackedActivities = computed(() => activities.value.length > 1 ? activities.value : null)
-const firstStartedAt = computed(() => activities.value[0].startedAt)
+const suggestionBlocks = computed(() => props.suggestion.suggestionBlocks.sortBy(suggestionBlock => suggestionBlock.startedAt.valueOf()).all())
+const stackedSuggestionBlocks = computed(() => suggestionBlocks.value.length > 1 ? suggestionBlocks.value : null)
+const firstStartedAt = computed(() => suggestionBlocks.value[0].startedAt)
 
 const startTime = computed(() => firstStartedAt.value.format('HH:mm'))
-const endTime = computed(() => activities.value.at(-1).endedAt.format('HH:mm'))
+const endTime = computed(() => suggestionBlocks.value.at(-1).endedAt.format('HH:mm'))
 const date = computed(() => firstStartedAt.value.clone().startOf('day'))
-const settlement = computed(() => props.suggestion.activities.first().isInternal ? 'internal' : 'paid')
-const description = computed(() => props.suggestion.activities.first().description)
+const settlement = computed(() => props.suggestion.suggestionBlocks.first().isInternal ? 'internal' : 'paid')
+const description = computed(() => props.suggestion.suggestionBlocks.first().description)
 
 function onSubmit ($event) {
   suggestionsStore.hide(props.suggestion.id)

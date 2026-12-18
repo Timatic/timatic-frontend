@@ -230,7 +230,7 @@ const calendarEvents = computed(() => {
 
 const visibleSuggestions = computed(() => suggestionsStore.collection
   .where('date', shortDisplayDate.value)
-  .sortBy(suggestion => suggestion.activities.first().startedAt)
+  .sortBy(suggestion => suggestion.suggestionBlocks.first().startedAt)
 )
 
 const dayIsLoaded = computed(() => loadedDate.value === shortDisplayDate.value)

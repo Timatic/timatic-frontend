@@ -8,7 +8,7 @@ export function currentUser ({ permissions = [] } = {}) {
   }
 }
 
-export function entrySuggestion ({ id, attributes = {}, activityIds, ticketId = null }) {
+export function entrySuggestion ({ id, attributes = {}, suggestionBlockIds, ticketId = null }) {
   return {
     id,
     type: 'entrySuggestions',
@@ -24,16 +24,16 @@ export function entrySuggestion ({ id, attributes = {}, activityIds, ticketId = 
       ...attributes
     },
     relationships: {
-      activities: { data: activityIds.map(activityId => ({ id: activityId, type: 'activities' })) },
+      suggestionBlocks: { data: suggestionBlockIds.map(suggestionBlockId => ({ id: suggestionBlockId, type: 'suggestionBlocks' })) },
       ticket: { data: ticketId ? { id: ticketId, type: 'tickets' } : null }
     }
   }
 }
 
-export function activity ({ id, attributes = {} }) {
+export function suggestionBlock ({ id, attributes = {} }) {
   return {
     id,
-    type: 'activities',
+    type: 'suggestionBlocks',
     attributes: {
       sourceId: 'claude_code',
       customerId: '7',
