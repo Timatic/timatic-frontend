@@ -16,7 +16,7 @@
         <TrashIcon :class="['block','m-auto']" />
       </div>
       <div class="font-light flex flex-col justify-center items-center m-4 text-filter-text text-sm">
-        <template v-if="hasOnlyOneActivity">
+        <template v-if="hasOnlyOneSuggestionBlock">
           <div>
             {{ timeStart }}
           </div>
@@ -66,17 +66,17 @@
               <LinkIcon class="font-normal text-action-button cursor-pointer inline" />
             </a>
           </div>
-          <div v-else-if="hasOnlyOneActivity" class="flex-grow">
-            {{ firstActivity.eventTypeNames }}
+          <div v-else-if="hasOnlyOneSuggestionBlock" class="flex-grow">
+            {{ firstSuggestionBlock.eventTypeNames }}
           </div>
-          <div v-if="hasOnlyOneActivity && firstActivity.isTicketTagged" class="flex-grow text-right tagged">
+          <div v-if="hasOnlyOneSuggestionBlock && firstSuggestionBlock.isTicketTagged" class="flex-grow text-right tagged">
             <span class="circle">@</span> tagged
           </div>
         </div>
       </div>
       <div class="w-8 flex flex-col justify-between m-4 relative gap-2">
-        <template v-if="hasOnlyOneActivity">
-          <img :src="firstActivity.iconUrl" :alt="firstActivity.sourceId" style="height:20px">
+        <template v-if="hasOnlyOneSuggestionBlock">
+          <img :src="firstSuggestionBlock.iconUrl" :alt="firstSuggestionBlock.sourceId" style="height:20px">
         </template>
         <template v-else>
           <div class="cursor-pointer select-none" style="padding-left:5px;" @click="caretClicked">
@@ -145,16 +145,16 @@ const suggestionsStore = useSuggestionsStore()
 
 const showStackModal = ref(false)
 
-const hasOnlyOneActivity = computed(() => props.suggestion.activities.count() === 1)
-const isStacked = computed(() => !hasOnlyOneActivity.value)
-const firstActivity = computed(() => props.suggestion.activities.first())
-// Events of other sources can underline an activity, so they count as sources of the stack too.
-const sources = computed(() => props.suggestion.activities.sortBy('startedAt').flatMap(activity => [activity, ...activity.events.all()]).unique('sourceId').all())
-const title = computed(() => firstActivity.value.title || props.suggestion.ticket?.title)
+const hasOnlyOneSuggestionBlock = computed(() => props.suggestion.suggestionBlocks.count() === 1)
+const isStacked = computed(() => !hasOnlyOneSuggestionBlock.value)
+const firstSuggestionBlock = computed(() => props.suggestion.suggestionBlocks.first())
+// Events of other sources can underline a suggestion block, so they count as sources of the stack too.
+const sources = computed(() => props.suggestion.suggestionBlocks.sortBy('startedAt').flatMap(suggestionBlock => [suggestionBlock, ...suggestionBlock.events.all()]).unique('sourceId').all())
+const title = computed(() => firstSuggestionBlock.value.title || props.suggestion.ticket?.title)
 const customer = computed(() => customersStore.getById(props.suggestion.customerId))
-const repositories = computed(() => props.suggestion.activities.flatMap(activity => activity.repositories).unique().all())
-const timeStart = computed(() => firstActivity.value.startedAt.format('HH:mm'))
-const timeEnd = computed(() => firstActivity.value.endedAt.format('HH:mm'))
+const repositories = computed(() => props.suggestion.suggestionBlocks.flatMap(suggestionBlock => suggestionBlock.repositories).unique().all())
+const timeStart = computed(() => firstSuggestionBlock.value.startedAt.format('HH:mm'))
+const timeEnd = computed(() => firstSuggestionBlock.value.endedAt.format('HH:mm'))
 const duration = computed(() => durationLabel(props.suggestion.minutesSpent))
 
 function caretClicked () {

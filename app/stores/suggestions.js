@@ -15,19 +15,19 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
       params: {
         page: { size: 1000 },
         filter: params,
-        include: 'activities.events.source,activities.events.eventType,ticket'
+        include: 'suggestionBlocks.events.source,suggestionBlocks.events.eventType,ticket'
       }
     })
 
-    const rawActivities = collect(response.included).where('type', 'activities')
+    const rawSuggestionBlocks = collect(response.included).where('type', 'suggestionBlocks')
     const rawEvents = collect(response.included).where('type', 'events')
     const rawEventTypes = collect(response.included).where('type', 'eventTypes')
     const rawSources = collect(response.included).where('type', 'sources')
     const rawTickets = collect(response.included).where('type', 'tickets')
-    const activities = getTransformedActivities(rawActivities, rawEvents, rawEventTypes, rawSources)
+    const suggestionBlocks = getTransformedSuggestionBlocks(rawSuggestionBlocks, rawEvents, rawEventTypes, rawSources)
 
     const newSuggestions = collect(response.data).transform((suggestion) => {
-      const activityIds = collect(suggestion.relationships.activities.data).pluck('id')
+      const suggestionBlockIds = collect(suggestion.relationships.suggestionBlocks.data).pluck('id')
       const ticketId = suggestion.relationships.ticket?.data?.id
       const ticket = ticketId ? rawTickets.firstWhere('id', ticketId) : null
       return {
@@ -35,7 +35,7 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
         ...suggestion.attributes,
         date: suggestion.attributes.date,
         ticket: ticket ? { id: ticket.id, ...ticket.attributes } : null,
-        activities: activities.whereIn('id', activityIds.all())
+        suggestionBlocks: suggestionBlocks.whereIn('id', suggestionBlockIds.all())
       }
     })
 
@@ -64,9 +64,9 @@ export const useSuggestionsStore = defineStore('suggestions', () => {
   return { suggestions, collection, fetch, hide, deleteSuggestion }
 })
 
-function getTransformedActivities (rawActivities, rawEvents, rawEventTypes, rawSources) {
-  return rawActivities.transform((activity) => {
-    const eventIds = collect(activity.relationships.events.data).pluck('id')
+function getTransformedSuggestionBlocks (rawSuggestionBlocks, rawEvents, rawEventTypes, rawSources) {
+  return rawSuggestionBlocks.transform((suggestionBlock) => {
+    const eventIds = collect(suggestionBlock.relationships.events.data).pluck('id')
     const events = rawEvents.whereIn('id', eventIds.all()).transform((event) => ({
       ...event.attributes,
       iconUrl: rawSources.firstWhere('id', event.attributes.sourceId)?.attributes.iconUrl
@@ -74,14 +74,14 @@ function getTransformedActivities (rawActivities, rawEvents, rawEventTypes, rawS
     const eventTypeIds = events.sortBy('startedAt').pluck('eventTypeId').unique()
 
     return {
-      id: activity.id,
-      ...activity.attributes,
-      startedAt: moment(activity.attributes.startedAt),
-      endedAt: moment(activity.attributes.endedAt),
+      id: suggestionBlock.id,
+      ...suggestionBlock.attributes,
+      startedAt: moment(suggestionBlock.attributes.startedAt),
+      endedAt: moment(suggestionBlock.attributes.endedAt),
       eventTypeNames: eventTypeIds.map(id => rawEventTypes.firstWhere('id', id)?.attributes.name).filter().join(', '),
       isTicketTagged: eventTypeIds.contains('ticket_tagged'),
       repositories: events.map(event => event.metaData?.repository).filter().unique().all(),
-      iconUrl: rawSources.firstWhere('id', activity.attributes.sourceId)?.attributes.iconUrl,
+      iconUrl: rawSources.firstWhere('id', suggestionBlock.attributes.sourceId)?.attributes.iconUrl,
       events
     }
   })

@@ -32,7 +32,7 @@
           <div class="font-roboto font-medium text-black">
             {{ $t('time') }}
           </div>
-          <div v-if="activities" class="flex items-center text-label">
+          <div v-if="suggestionBlocks" class="flex items-center text-label">
             {{ $t('approximateDuration', { duration: stackedDuration }) }}
             <VDropdown
               :triggers="['hover', 'click']"
@@ -50,21 +50,21 @@
                     </button>
                   </div>
                   <div class="px-6 py-2 leading-5">
-                    <p v-for="activity in activities" :key="activity.id" class="py-1">
-                      {{ activity.startedAt.format('HH:mm') }} - {{ activity.endedAt.format('HH:mm') }}: {{ activity.events.first()?.title ?? activity.eventTypeNames }}
+                    <p v-for="suggestionBlock in suggestionBlocks" :key="suggestionBlock.id" class="py-1">
+                      {{ suggestionBlock.startedAt.format('HH:mm') }} - {{ suggestionBlock.endedAt.format('HH:mm') }}: {{ suggestionBlock.events.first()?.title ?? suggestionBlock.eventTypeNames }}
                     </p>
                   </div>
                 </div>
               </template>
             </VDropdown>
           </div>
-          <div v-if="activities" class="text-sm text-filter-text leading-5">
-            <p>{{ $t('savedAsEntries', activities.length) }}</p>
-            <p v-for="activity in activities" :key="activity.id">
-              {{ activity.startedAt.format('HH:mm') }} - {{ activity.endedAt.format('HH:mm') }}
+          <div v-if="suggestionBlocks" class="text-sm text-filter-text leading-5">
+            <p>{{ $t('savedAsEntries', suggestionBlocks.length) }}</p>
+            <p v-for="suggestionBlock in suggestionBlocks" :key="suggestionBlock.id">
+              {{ suggestionBlock.startedAt.format('HH:mm') }} - {{ suggestionBlock.endedAt.format('HH:mm') }}
             </p>
           </div>
-          <div v-show="!activities" class="flex items-center">
+          <div v-show="!suggestionBlocks" class="flex items-center">
             <div>
               <VeeField v-slot="{ errors }" name="startTime" rules="required" :model-value="parameters.timeStart">
                 <vue-timepicker
@@ -415,7 +415,7 @@ const props = defineProps({
   entryId: { default: null, type: String },
   suggestionId: { default: null, type: String },
   userId: { default: null, type: String },
-  activities: { default: null, type: Array },
+  suggestionBlocks: { default: null, type: Array },
   minutesSpent: { default: null, type: Number }
 })
 
@@ -447,7 +447,7 @@ const error = ref(null)
 const editOvertime = ref(false)
 let isSubmitting = false
 
-const stackedDuration = computed(() => props.activities && durationLabel(props.minutesSpent))
+const stackedDuration = computed(() => props.suggestionBlocks && durationLabel(props.minutesSpent))
 const customerNotSelected = computed(() => parameters.value.customer === null)
 const ticketIsIncomplete = computed(() => !!parameters.value.ticket && !(parameters.value.ticket.id && parameters.value.ticket.title))
 const settlementIsInternal = computed(() => parameters.value.settlement === 'internal')
@@ -607,7 +607,7 @@ async function saveEntries () {
     endedAt: endMoment.value
   }
 
-  if (editOvertime.value && !props.activities) {
+  if (editOvertime.value && !props.suggestionBlocks) {
     const [startHour, startMinute] = parameters.value.customOvertimeHours.start.split(':')
     const startOvertime = startMoment.value.clone().startOf('day').add(startHour, 'hours').add(startMinute, 'minutes')
 
@@ -626,8 +626,8 @@ async function saveEntries () {
     entryFields.suggestionId = props.suggestionId
   }
 
-  const timeRanges = props.activities
-    ? props.activities.map(activity => ({ startedAt: onEntryDate(activity.startedAt), endedAt: onEntryDate(activity.endedAt) }))
+  const timeRanges = props.suggestionBlocks
+    ? props.suggestionBlocks.map(suggestionBlock => ({ startedAt: onEntryDate(suggestionBlock.startedAt), endedAt: onEntryDate(suggestionBlock.endedAt) }))
     : [{ startedAt: startMoment.value, endedAt: endMoment.value }]
 
   try {
