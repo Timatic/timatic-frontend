@@ -34,19 +34,23 @@
             </span>
           </button>
           <div class="days" :style="{ gridTemplateColumns }">
-            <div
+            <button
               v-for="day in employee.days"
               :key="day.date"
+              type="button"
               :data-date="day.date"
-              class="day-status"
+              :disabled="!canEdit || day.status === 'off'"
+              :title="addLabel(day)"
+              class="addable day-status"
               :class="[day.status, { 'opacity-50': day.date < today }]"
+              @click="addPlan(employee, day)"
             >
               <template v-if="day.status === 'free' || day.status === 'over'">
                 {{ hours(Math.abs(day.freeMinutes)) }}h
                 <small>{{ $t('planning.' + day.status) }}</small>
               </template>
               <template v-else-if="day.status === 'full'">✓</template>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -65,17 +69,22 @@
               </template>
             </div>
             <div class="days lane-days" :style="{ gridTemplateColumns }">
-              <div
+              <button
                 v-for="(day, index) in employee.days"
                 :key="day.date"
+                type="button"
+                class="addable"
+                :disabled="!canEdit || day.status === 'off'"
+                :title="addLabel(day)"
                 :class="{ 'bg-filter': day.status === 'off' }"
                 :style="{ gridColumn: index + 1 }"
                 :data-date="day.date"
+                @click="addPlan(employee, day, lane)"
               />
               <template v-for="block in lane.blocks" :key="block.key">
                 <div
                   v-if="block.line"
-                  class="mx-0.5 h-0.5 self-center"
+                  class="pointer-events-none mx-0.5 h-0.5 self-center"
                   :style="{ gridColumn: block.gridColumn, backgroundColor: lane.color }"
                 />
                 <button
@@ -242,6 +251,8 @@ function createLanes (plans) {
       const customer = customersStore.getById(groupedPlans[0].customerId)
       return {
         key,
+        customerId: groupedPlans[0].customerId,
+        budgetId: groupedPlans[0].budgetId,
         plans: groupedPlans,
         color: '#' + (customer?.color ?? '818c8e'),
         customerName: customer?.name ?? '',
@@ -313,6 +324,22 @@ function toggle (userId) {
     next.add(userId)
   }
   opened.value = next
+}
+
+function addLabel (day) {
+  return props.canEdit && day.status !== 'off' ? t('planning.addOn', { date: moment(day.date).format('D MMM') }) : undefined
+}
+
+function addPlan (employee, day, { customerId, budgetId } = {}) {
+  opened.value = new Set(opened.value).add(employee.id)
+  emit('edit', {
+    userId: employee.id,
+    customerId,
+    budgetId,
+    startsOn: day.date,
+    endsOn: day.date,
+    minutesPerDay: day.freeMinutes > 0 ? day.freeMinutes : undefined
+  })
 }
 
 function openPlan (plan) {
@@ -411,6 +438,16 @@ function stopListening () {
 
 .lane-days > * {
   grid-row: 1;
+}
+
+.addable {
+  @apply relative;
+}
+
+.addable:enabled:hover::after,
+.addable:focus-visible::after {
+  content: '+';
+  @apply absolute inset-0.5 flex items-center justify-center rounded bg-action-button text-lg font-medium text-white;
 }
 
 .day-status {

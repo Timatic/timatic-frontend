@@ -34,9 +34,6 @@
               {{ $t('planning.' + option) }}
             </button>
           </div>
-          <button v-if="canEdit" type="button" class="h-12 rounded bg-action-button px-8 font-medium text-white" @click="editedPlan = {}">
-            {{ $t('planning.add') }}
-          </button>
         </div>
 
         <EmployeePlanning v-if="view === 'employees'" :start="start" :can-edit="canEdit" @edit="editedPlan = $event" />

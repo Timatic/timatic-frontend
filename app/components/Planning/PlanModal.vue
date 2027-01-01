@@ -99,7 +99,7 @@ const noBudget = { id: null, title: t('planning.noBudget') }
 
 const user = ref(usersStore.collection.firstWhere('id', props.plan.userId) ?? null)
 const customer = ref(customersStore.getById(props.plan.customerId) ?? null)
-const budget = ref(props.plan.id ? budgetsStore.getById(props.plan.budgetId) ?? noBudget : null)
+const budget = ref(props.plan.budgetId !== undefined ? budgetsStore.getById(props.plan.budgetId) ?? noBudget : null)
 const startsOn = ref(props.plan.startsOn ?? moment().format(DATE_FORMAT))
 const endsOn = ref(props.plan.endsOn ?? moment().format(DATE_FORMAT))
 const hoursPerDay = ref(props.plan.minutesPerDay ? props.plan.minutesPerDay / 60 : 8)

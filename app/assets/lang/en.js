@@ -273,6 +273,7 @@ export default {
     previous: 'Previous',
     next: 'Next',
     add: 'Add plan',
+    addOn: 'Add plan on {date}',
     edit: 'Edit plan',
     save: 'Save',
     delete: 'Delete',
@@ -287,7 +288,7 @@ export default {
       over: 'Over contract hours',
       off: 'Not a working day'
     },
-    dragHint: 'Drag to move · drag the edge to extend · hold {key} to copy',
+    dragHint: 'Click a day to plan · drag to move · drag the edge to extend · hold {key} to copy',
     moveTo: 'Move to {period}',
     copyTo: 'Copy to {period}',
     planLabel: '{hours}h a day, {period}',

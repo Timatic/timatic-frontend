@@ -81,6 +81,27 @@ test('copies a plan with the modifier key and extends one by its edge', async ({
     .toMatchObject({ startsOn: '2027-03-08', endsOn: '2027-03-15' })
 })
 
+test('plans an employee by clicking a day', async ({ page, api }) => {
+  api.respond('GET /customers', {
+    data: [{ id: '7', type: 'customers', attributes: { name: 'Own company', isOwnOrganization: true }, relationships: {} }],
+    links: { next: null },
+    meta
+  })
+
+  await page.goto('/planning/')
+  await page.locator('[data-test=employee] [data-date="2027-03-19"]').click()
+
+  await expect(page.getByLabel('From')).toHaveValue('2027-03-19')
+  await expect(page.getByLabel('Hours a day')).toHaveValue('4')
+  await page.getByRole('button', { name: 'Cancel' }).click()
+
+  await page.locator('[data-test=lane] [data-date="2027-03-18"]').click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+
+  await expect.poll(() => api.callsTo('POST /plans').at(-1)?.body.data.attributes)
+    .toMatchObject({ userId: '1', customerId: '7', budgetId: null, startsOn: '2027-03-18', endsOn: '2027-03-18', minutesPerDay: 480 })
+})
+
 test('shows the expected balance of a budget', async ({ page, api }) => {
   api.respond('GET /budget-plannings', {
     data: [{
