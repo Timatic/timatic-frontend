@@ -94,6 +94,7 @@ import moment from 'moment'
 import { useI18n } from 'vue-i18n'
 import { hours } from '~/utils/planning'
 import { usePlanningStore } from '~/stores/planning'
+import { useBudgetsStore } from '~/stores/budgets'
 import { useCustomersStore } from '~/stores/customers'
 
 const props = defineProps({
@@ -102,6 +103,7 @@ const props = defineProps({
 
 const { t } = useI18n()
 const planningStore = usePlanningStore()
+const budgetsStore = useBudgetsStore()
 const customersStore = useCustomersStore()
 
 const opened = ref(new Set())
@@ -113,32 +115,49 @@ const currentMonth = computed(() => {
   return props.year < today.year() ? 13 : 0
 })
 
+const defaultBalanceMonth = computed(() => currentMonth.value >= 1 && currentMonth.value <= 12 ? currentMonth.value : 12)
+
 const monthGroups = computed(() => [
   { label: 'booked', months: Math.min(currentMonth.value, 13) - 1 },
   { label: 'both', months: currentMonth.value >= 1 && currentMonth.value <= 12 ? 1 : 0, isCurrent: true },
   { label: 'planned', months: Math.min(12, 12 - currentMonth.value) }
 ].filter(group => group.months > 0))
 
-const budgets = computed(() => planningStore.budgetPlannings
-  .map((planning) => {
-    const customer = customersStore.getById(planning.customerId)
-    const months = planning.months.map(createMonth)
-    const balanceMonth = findBalanceMonth(months, planning.plannedUntil)
+const monthsByBudget = computed(() => {
+  const byBudget = {}
+  for (const month of planningStore.budgetPlanningMonths) {
+    (byBudget[month.budgetId] ??= []).push(createMonth(month))
+  }
+  return byBudget
+})
+
+const budgets = computed(() => Object.entries(monthsByBudget.value)
+  .map(([budgetId, months]) => ({ budget: budgetsStore.getById(budgetId), months }))
+  .filter(({ budget }) => budget)
+  .map(({ budget, months }) => {
+    const customer = customersStore.getById(budget.customerId)
+    const lastPlannedMonth = months.findLast(({ lastPlannedDate }) => lastPlannedDate)
+    const balanceMonth = lastPlannedMonth ?? months.findLast(({ month }) => month <= defaultBalanceMonth.value) ?? months[0]
     return {
-      ...planning,
-      isMonthly: planning.renewalFrequency === 'monthly',
+      id: budget.id,
+      title: budget.title,
+      renewalFrequency: budget.renewalFrequency,
+      initialMinutes: budget.initialMinutes,
+      isMonthly: budget.renewalFrequency === 'monthly',
       customerName: customer?.name ?? '',
       color: '#' + (customer?.color ?? '818c8e'),
       startBalanceMinutes: months[0].month === 1 ? months[0].startBalanceMinutes : 0,
+      hasRunningBalance: months.some(({ startBalanceMinutes }) => startBalanceMinutes !== 0),
       balanceMinutes: balanceMonth.endBalanceMinutes,
-      balanceDate: moment({ year: props.year, month: balanceMonth.month - 1 }).endOf('month'),
+      balanceDate: moment({ year: balanceMonth.year, month: balanceMonth.month - 1 }).endOf('month'),
+      plannedUntil: lastPlannedMonth?.lastPlannedDate,
       months: Array.from({ length: 12 }, (_, index) => months.find(({ month }) => month === index + 1) ?? null)
     }
   })
   .sort((a, b) => a.customerName.localeCompare(b.customerName) || a.title.localeCompare(b.title)))
 
 watch(() => props.year, async (year) => {
-  await planningStore.fetchBudgetPlannings(year)
+  await Promise.all([planningStore.fetchBudgetPlanningMonths(year), budgetsStore.fetch({ loadArchived: true })])
   loadedYear.value = year
 }, { immediate: true })
 
@@ -146,12 +165,6 @@ function createMonth (month) {
   const usedMinutes = month.bookedMinutes + month.plannedMinutes
   const remainingMinutes = month.initialMinutes - usedMinutes
   return { ...month, usedMinutes, remainingMinutes, endBalanceMinutes: month.startBalanceMinutes + remainingMinutes }
-}
-
-function findBalanceMonth (months, plannedUntil) {
-  const isCurrentYear = currentMonth.value >= 1 && currentMonth.value <= 12
-  const balanceMonth = plannedUntil ? moment(plannedUntil).month() + 1 : isCurrentYear ? currentMonth.value : 12
-  return months.findLast(({ month }) => month <= balanceMonth) ?? months[0]
 }
 
 function detailLines (budget) {
@@ -168,7 +181,7 @@ function detailLines (budget) {
     line('difference', month => month.remainingMinutes, true)
   ]
 
-  if (!budget.unusedHoursExpire) {
+  if (budget.hasRunningBalance) {
     lines.push(line('runningBalance', month => month.endBalanceMinutes, true))
   }
 

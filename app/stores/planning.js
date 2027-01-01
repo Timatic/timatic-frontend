@@ -19,7 +19,7 @@ async function fetchAllPages (url, params = {}) {
 export const usePlanningStore = defineStore('planning', () => {
   const plans = ref([])
   const employmentHours = ref([])
-  const budgetPlannings = ref([])
+  const budgetPlanningMonths = ref([])
 
   const employmentHoursByUser = computed(() => {
     const byUser = {}
@@ -48,11 +48,11 @@ export const usePlanningStore = defineStore('planning', () => {
   }
 
   let latestBudgetsRequest = 0
-  async function fetchBudgetPlannings (year) {
+  async function fetchBudgetPlanningMonths (year) {
     const request = ++latestBudgetsRequest
-    const response = await getTimaticApi().$get('budget-plannings', { params: { filter: { year } } })
+    const response = await getTimaticApi().$get('budget-planning-months', { params: { filter: { year } } })
     if (request === latestBudgetsRequest) {
-      budgetPlannings.value = response.data.map(parse)
+      budgetPlanningMonths.value = response.data.map(parse)
     }
   }
 
@@ -84,11 +84,11 @@ export const usePlanningStore = defineStore('planning', () => {
   return {
     plans,
     employmentHours,
-    budgetPlannings,
+    budgetPlanningMonths,
     employmentMinutesOn,
     fetchEmploymentHours,
     fetchPlans,
-    fetchBudgetPlannings,
+    fetchBudgetPlanningMonths,
     savePlan,
     deletePlan
   }

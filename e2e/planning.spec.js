@@ -108,22 +108,18 @@ test('plans an employee by clicking a day', async ({ page, api }) => {
 })
 
 test('shows the expected balance of a budget', async ({ page, api }) => {
-  api.respond('GET /budget-plannings', {
-    data: [{
-      id: '3-2027',
-      type: 'budgetPlannings',
-      attributes: {
-        budgetId: '3',
-        customerId: '7',
-        title: 'Platform support',
-        renewalFrequency: 'monthly',
-        initialMinutes: 4800,
-        unusedHoursExpire: false,
-        plannedUntil: '2027-03-26',
-        months: [[1, -720, 4680, 0], [2, -600, 4560, 0], [3, -360, 1080, 3600]]
-          .map(([month, startBalanceMinutes, bookedMinutes, plannedMinutes]) => ({ month, startBalanceMinutes, initialMinutes: 4800, bookedMinutes, plannedMinutes }))
-      }
-    }]
+  api.respond('GET /budgets', {
+    data: [{ id: '3', type: 'budgets', attributes: { title: 'Platform support', renewalFrequency: 'monthly', initialMinutes: 4800, isArchived: false }, relationships: { customer: { data: { id: '7', type: 'customers' } } } }],
+    included: [],
+    meta
+  })
+  api.respond('GET /budget-planning-months', {
+    data: [[1, -720, 4680, 0, null], [2, -600, 4560, 0, null], [3, -360, 1080, 3600, '2027-03-26']]
+      .map(([month, startBalanceMinutes, bookedMinutes, plannedMinutes, lastPlannedDate]) => ({
+        id: '3-2027-' + month,
+        type: 'budgetPlanningMonths',
+        attributes: { budgetId: '3', year: 2027, month, startBalanceMinutes, initialMinutes: 4800, bookedMinutes, plannedMinutes, lastPlannedDate }
+      }))
   })
 
   await page.goto('/planning/')

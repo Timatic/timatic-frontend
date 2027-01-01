@@ -96,7 +96,7 @@ function goToToday () {
 function onSaved () {
   editedPlan.value = null
   if (view.value === 'budgets') {
-    planningStore.fetchBudgetPlannings(year.value)
+    planningStore.fetchBudgetPlanningMonths(year.value)
   }
 }
 </script>
