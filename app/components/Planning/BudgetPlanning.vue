@@ -59,8 +59,7 @@
                 <span class="inline-block whitespace-nowrap rounded-full px-3 py-0.5 text-sm font-medium" :class="balancePill(budget.balanceMinutes)">
                   {{ balanceMinutesLabel(budget.balanceMinutes) }}
                 </span>
-                <small v-if="budget.plannedUntil" class="mt-1 block text-xs text-label">{{ $t('planning.plannedUntil', { date: moment(budget.plannedUntil).format(isInYear(budget.plannedUntil) ? 'D MMM' : 'D MMM YYYY') }) }}</small>
-                <small v-else-if="currentMonth <= 12" class="mt-1 block text-xs text-label">{{ $t('planning.nothingPlanned') }}</small>
+                <small class="mt-1 block text-xs text-label">{{ untilLabel(budget) }}</small>
               </td>
             </tr>
             <template v-if="opened.has(budget.id)">
@@ -174,8 +173,9 @@ function toggle (id) {
   opened.value = next
 }
 
-function isInYear (date) {
-  return moment(date).year() === props.year
+function untilLabel ({ plannedUntil, balanceDate }) {
+  const date = moment(plannedUntil ?? balanceDate)
+  return t(plannedUntil ? 'planning.plannedUntil' : 'planning.until', { date: date.format(date.year() === props.year ? 'D MMM' : 'D MMM YYYY') })
 }
 
 function monthClass (month) {

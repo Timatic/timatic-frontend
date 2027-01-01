@@ -121,6 +121,7 @@ test('shows the expected balance of a budget', async ({ page, api }) => {
         unusedHoursExpire: false,
         carriedMinutes: -720,
         balanceMinutes: -240,
+        balanceDate: '2027-03-31',
         plannedUntil: '2027-03-26',
         months: [[1, 4680, 0], [2, 4560, 0], [3, 1080, 3600]]
           .map(([month, bookedMinutes, plannedMinutes]) => ({ month, contractMinutes: 4800, bookedMinutes, plannedMinutes }))
