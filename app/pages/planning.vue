@@ -39,7 +39,7 @@
         <EmployeePlanning v-if="view === 'employees'" :start="start" :can-edit="canEdit" @edit="editedPlan = $event" />
         <BudgetPlanning v-else :year="year" />
 
-        <PlanModal v-if="editedPlan" :plan="editedPlan" @close-modal="editedPlan = null" @saved="onSaved" />
+        <PlanModal v-if="editedPlan" :plan="editedPlan" @close-modal="editedPlan = null" @saved="editedPlan = null" />
       </div>
     </div>
   </div>
@@ -52,7 +52,6 @@ import { useI18n } from 'vue-i18n'
 import { navigateTo } from '#app'
 import ArrowLeft from '~/assets/svg/arrow-left.svg'
 import ArrowRight from '~/assets/svg/arrow-right.svg'
-import { usePlanningStore } from '~/stores/planning'
 import { useSettingsStore } from '~/stores/settings'
 import { useUsersStore } from '~/stores/users'
 import { DATE_FORMAT, addDays } from '~/utils/planning'
@@ -60,7 +59,6 @@ import { DATE_FORMAT, addDays } from '~/utils/planning'
 const { t } = useI18n()
 useHead({ title: () => t('planning.title') + ' - Timatic' })
 
-const planningStore = usePlanningStore()
 const settingsStore = useSettingsStore()
 const usersStore = useUsersStore()
 
@@ -91,13 +89,6 @@ function step (direction) {
 function goToToday () {
   start.value = moment().startOf('isoWeek').format(DATE_FORMAT)
   year.value = moment().year()
-}
-
-function onSaved () {
-  editedPlan.value = null
-  if (view.value === 'budgets') {
-    planningStore.fetchBudgetPlanningMonths(year.value)
-  }
 }
 </script>
 

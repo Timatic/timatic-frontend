@@ -307,8 +307,10 @@ export default {
     summaryDaysOff: '{name} does not work on {weekdays}.',
     summaryNone: '{name} does not work on these days.',
     booked: 'Booked',
+    bookedSince: 'booked since {date}',
     both: 'Both',
     planned: 'Planned',
+    plannedThisMonth: '+ {hours} planned in {month}',
     fromYear: 'From {year}',
     balance: 'Balance',
     plannedUntil: 'planned until {date}',
@@ -326,7 +328,7 @@ export default {
     leftBalance: '{hours}h left',
     evenBalance: 'On budget',
     noBudgets: 'No budgets in {year}',
-    budgetsHint: 'Hours per month. The second line compares them with the hours of the budget for that month.'
+    budgetsHint: 'Planned hours per month, from tomorrow. Booked hours are shown per period of the budget; for a monthly budget the second line compares both with its hours for that month.'
   },
   hoursExport: 'Hours export',
   fromMonth: 'From month',

@@ -19,7 +19,7 @@ async function fetchAllPages (url, params = {}) {
 export const usePlanningStore = defineStore('planning', () => {
   const plans = ref([])
   const employmentHours = ref([])
-  const budgetPlanningMonths = ref([])
+  const budgetPlanning = ref({ year: null, months: [], periods: {} })
 
   const employmentHoursByUser = computed(() => {
     const byUser = {}
@@ -48,11 +48,21 @@ export const usePlanningStore = defineStore('planning', () => {
   }
 
   let latestBudgetsRequest = 0
-  async function fetchBudgetPlanningMonths (year) {
+  async function fetchBudgetPlanning (year) {
     const request = ++latestBudgetsRequest
-    const response = await getTimaticApi().$get('budget-planning-months', { params: { filter: { year } } })
+    const firstYear = Math.min(year, new Date().getFullYear())
+    const years = year > firstYear ? Array.from({ length: year - firstYear + 1 }, (_, index) => firstYear + index) : [year]
+    const responses = await Promise.all(years.map(planned => getTimaticApi().$get('budget-planning-months', { params: { filter: { year: planned } } })))
+    const months = responses.flatMap(({ data }) => data.map(parse))
+
+    const budgetIds = [...new Set(months.filter(month => month.year === year).map(({ budgetId }) => budgetId))]
+    const periods = Object.fromEntries(await Promise.all(budgetIds.map(async (budgetId) => {
+      const response = await getTimaticApi().$get(`budgets/${budgetId}/periods`, { params: { until: year + '-12-31' } })
+      return [budgetId, response.data.map(parse)]
+    })))
+
     if (request === latestBudgetsRequest) {
-      budgetPlanningMonths.value = response.data.map(parse)
+      budgetPlanning.value = { year, months, periods }
     }
   }
 
@@ -84,11 +94,11 @@ export const usePlanningStore = defineStore('planning', () => {
   return {
     plans,
     employmentHours,
-    budgetPlanningMonths,
+    budgetPlanning,
     employmentMinutesOn,
     fetchEmploymentHours,
     fetchPlans,
-    fetchBudgetPlanningMonths,
+    fetchBudgetPlanning,
     savePlan,
     deletePlan
   }

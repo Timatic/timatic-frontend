@@ -48,10 +48,15 @@
               <td class="px-2 py-3 text-sm">
                 <span v-if="budget.startBalanceMinutes" :class="balanceColor(budget.startBalanceMinutes)">{{ balanceLabel(budget.startBalanceMinutes) }}</span>
               </td>
-              <td v-for="(month, index) in budget.months" :key="index" class="px-2 py-3" :class="monthClass(index + 1)">
-                <template v-if="month">
-                  <span class="block font-medium" :class="usedColor(month, index + 1)">{{ hours(month.usedMinutes) }}</span>
-                  <small v-if="budget.isMonthly" class="block whitespace-nowrap text-xs" :class="balanceColor(month.remainingMinutes)">{{ balanceLabel(month.remainingMinutes) }}</small>
+              <td v-for="cell in budget.cells" :key="cell.number" :colspan="cell.span" class="px-2 py-3" :class="cell.period ? 'separator' : monthClass(cell.number)">
+                <div v-if="cell.period" class="rounded bg-background p-1 text-center" data-test="booked-period">
+                  <span class="block font-medium text-table-title">{{ hours(cell.period.spentMinutes) }}</span>
+                  <small class="block text-xs text-label">{{ $t('planning.bookedSince', { date: moment(cell.period.startDate).format('D MMM YYYY') }) }}</small>
+                  <small v-if="cell.plannedMinutes" class="planned block text-xs">{{ $t('planning.plannedThisMonth', { hours: hours(cell.plannedMinutes), month: moment({ month: currentMonth - 1 }).format('MMM') }) }}</small>
+                </div>
+                <template v-else-if="cell.month">
+                  <span class="block font-medium" :class="usedColor(cell.month, cell.number)">{{ hours(cell.month.usedMinutes) }}</span>
+                  <small v-if="budget.isMonthly" class="block whitespace-nowrap text-xs" :class="balanceColor(cell.month.remainingMinutes)">{{ balanceLabel(cell.month.remainingMinutes) }}</small>
                 </template>
                 <span v-else class="text-filter-text">–</span>
               </td>
@@ -80,7 +85,7 @@
           </template>
         </tbody>
       </table>
-      <div v-if="loadedYear === year && budgets.length === 0" class="border-t border-filter p-8 text-center text-label">
+      <div v-if="planningStore.budgetPlanning.year === year && budgets.length === 0" class="border-t border-filter p-8 text-center text-label">
         {{ $t('planning.noBudgets', { year }) }}
       </div>
     </div>
@@ -95,6 +100,7 @@ import { useI18n } from 'vue-i18n'
 import { hours } from '~/utils/planning'
 import { usePlanningStore } from '~/stores/planning'
 import { useBudgetsStore } from '~/stores/budgets'
+import { useBudgetTypesStore } from '~/stores/budgetTypes'
 import { useCustomersStore } from '~/stores/customers'
 
 const props = defineProps({
@@ -104,10 +110,10 @@ const props = defineProps({
 const { t } = useI18n()
 const planningStore = usePlanningStore()
 const budgetsStore = useBudgetsStore()
+const budgetTypesStore = useBudgetTypesStore()
 const customersStore = useCustomersStore()
 
 const opened = ref(new Set())
-const loadedYear = ref(null)
 
 const currentMonth = computed(() => {
   const today = moment()
@@ -123,48 +129,101 @@ const monthGroups = computed(() => [
   { label: 'planned', months: Math.min(12, 12 - currentMonth.value) }
 ].filter(group => group.months > 0))
 
-const monthsByBudget = computed(() => {
-  const byBudget = {}
-  for (const month of planningStore.budgetPlanningMonths) {
-    (byBudget[month.budgetId] ??= []).push(createMonth(month))
-  }
-  return byBudget
+const budgets = computed(() => {
+  const { year, months, periods } = planningStore.budgetPlanning
+  if (year !== props.year) return []
+
+  return Object.entries(periods)
+    .map(([budgetId, budgetPeriods]) => ({ budget: budgetsStore.getById(budgetId), budgetPeriods }))
+    .filter(({ budget }) => budget)
+    .map(({ budget, budgetPeriods }) => createRow(budget, months.filter(({ budgetId }) => budgetId === budget.id), budgetPeriods))
+    .sort((a, b) => a.customerName.localeCompare(b.customerName) || a.title.localeCompare(b.title))
 })
 
-const budgets = computed(() => Object.entries(monthsByBudget.value)
-  .map(([budgetId, months]) => ({ budget: budgetsStore.getById(budgetId), months }))
-  .filter(({ budget }) => budget)
-  .map(({ budget, months }) => {
-    const customer = customersStore.getById(budget.customerId)
-    const lastPlannedMonth = months.findLast(({ lastPlannedDate }) => lastPlannedDate)
-    const balanceMonth = lastPlannedMonth ?? months.findLast(({ month }) => month <= defaultBalanceMonth.value) ?? months[0]
-    return {
-      id: budget.id,
-      title: budget.title,
-      renewalFrequency: budget.renewalFrequency,
-      initialMinutes: budget.initialMinutes,
-      isMonthly: budget.renewalFrequency === 'monthly',
-      customerName: customer?.name ?? '',
-      color: '#' + (customer?.color ?? '818c8e'),
-      startBalanceMinutes: months[0].month === 1 ? months[0].startBalanceMinutes : 0,
-      hasRunningBalance: months.some(({ startBalanceMinutes }) => startBalanceMinutes !== 0),
-      balanceMinutes: balanceMonth.endBalanceMinutes,
-      balanceDate: moment({ year: balanceMonth.year, month: balanceMonth.month - 1 }).endOf('month'),
-      plannedUntil: lastPlannedMonth?.lastPlannedDate,
-      months: Array.from({ length: 12 }, (_, index) => months.find(({ month }) => month === index + 1) ?? null)
-    }
+watch(() => props.year, year => Promise.all([
+  planningStore.fetchBudgetPlanning(year),
+  budgetsStore.fetch({ loadArchived: true })
+]), { immediate: true })
+
+function createRow (budget, plannedMonths, budgetPeriods) {
+  const isMonthly = budget.renewalFrequency === 'monthly'
+  const budgetType = budgetTypesStore.collection.firstWhere('id', budget.budgetTypeId)
+  const hasRunningBalance = Boolean(budget.renewalFrequency) && !budgetType?.unusedHoursExpire
+  const january = monthIndex(props.year, 1)
+
+  const periods = budgetPeriods.map((period) => {
+    const startDate = moment(period.startDate)
+    return { ...period, startIndex: monthIndex(startDate.year(), startDate.month() + 1) }
   })
-  .sort((a, b) => a.customerName.localeCompare(b.customerName) || a.title.localeCompare(b.title)))
+  const periodAt = index => periods.findLast(({ startIndex }) => startIndex <= index) ?? periods[0]
+  const plannedUntil = (until, from = 0) => plannedMonths
+    .map(({ year, month, plannedMinutes }) => ({ index: monthIndex(year, month), plannedMinutes }))
+    .filter(({ index }) => index >= from && index <= until)
+    .reduce((total, { plannedMinutes }) => total + plannedMinutes, 0)
+  const balanceAt = (index) => {
+    const period = periodAt(index)
+    return period.balanceMinutes - plannedUntil(index, hasRunningBalance ? 0 : period.startIndex)
+  }
 
-watch(() => props.year, async (year) => {
-  await Promise.all([planningStore.fetchBudgetPlanningMonths(year), budgetsStore.fetch({ loadArchived: true })])
-  loadedYear.value = year
-}, { immediate: true })
+  const months = Array.from({ length: 12 }, (_, offset) => {
+    const planned = plannedMonths.find(({ year, month }) => year === props.year && month === offset + 1)
+    if (!planned) return null
 
-function createMonth (month) {
-  const usedMinutes = month.bookedMinutes + month.plannedMinutes
-  const remainingMinutes = month.initialMinutes - usedMinutes
-  return { ...month, usedMinutes, remainingMinutes, endBalanceMinutes: month.startBalanceMinutes + remainingMinutes }
+    const index = january + offset
+    const period = isMonthly ? periods.find(({ startIndex }) => startIndex === index) : null
+    const initialMinutes = period?.initialMinutes ?? 0
+    const bookedMinutes = period?.spentMinutes ?? 0
+    const usedMinutes = bookedMinutes + planned.plannedMinutes
+    return { ...planned, initialMinutes, bookedMinutes, usedMinutes, remainingMinutes: initialMinutes - usedMinutes, endBalanceMinutes: balanceAt(index) }
+  })
+
+  const existingMonths = months.filter(Boolean)
+  const lastPlannedMonth = existingMonths.findLast(({ lastPlannedDate }) => lastPlannedDate)
+  const balanceMonth = lastPlannedMonth ?? existingMonths.findLast(({ month }) => month <= defaultBalanceMonth.value) ?? existingMonths[0]
+  const firstPeriod = periodAt(january)
+  const customer = customersStore.getById(budget.customerId)
+
+  return {
+    id: budget.id,
+    title: budget.title,
+    renewalFrequency: budget.renewalFrequency,
+    initialMinutes: budget.initialMinutes,
+    isMonthly,
+    hasRunningBalance,
+    customerName: customer?.name ?? '',
+    color: '#' + (customer?.color ?? '818c8e'),
+    startBalanceMinutes: hasRunningBalance && firstPeriod.startIndex === january
+      ? firstPeriod.balanceMinutes - firstPeriod.remainingMinutes - plannedUntil(january - 1)
+      : 0,
+    balanceMinutes: balanceMonth.endBalanceMinutes,
+    balanceDate: moment({ year: balanceMonth.year, month: balanceMonth.month - 1 }).endOf('month'),
+    plannedUntil: lastPlannedMonth?.lastPlannedDate,
+    months,
+    cells: isMonthly ? months.map((month, offset) => ({ number: offset + 1, span: 1, month })) : createPeriodCells(months, periodAt)
+  }
+}
+
+function createPeriodCells (months, periodAt) {
+  const cells = []
+  months.forEach((month, offset) => {
+    const number = offset + 1
+    if (!month || number > currentMonth.value) {
+      cells.push({ number, span: 1, month })
+      return
+    }
+
+    const period = periodAt(monthIndex(props.year, number))
+    if (cells.at(-1)?.period !== period) {
+      cells.push({ number, span: 0, period, plannedMinutes: 0 })
+    }
+    cells.at(-1).span++
+    cells.at(-1).plannedMinutes += month.plannedMinutes
+  })
+  return cells
+}
+
+function monthIndex (year, month) {
+  return year * 12 + month
 }
 
 function detailLines (budget) {

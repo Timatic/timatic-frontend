@@ -8,6 +8,10 @@ const PLAN = {
   userId: '1', customerId: '7', budgetId: null, startsOn: '2027-03-08', endsOn: '2027-03-12', minutesPerDay: 480
 }
 
+const period = ([startDate, endDate, initialMinutes, spentMinutes, balanceMinutes]) => ({
+  id: startDate, type: 'periods', attributes: { startDate, endDate, initialMinutes, spentMinutes, remainingMinutes: initialMinutes - spentMinutes, balanceMinutes }
+})
+
 test.beforeEach(async ({ page, api }) => {
   await page.clock.install({ time: '2027-03-09T10:00:00+01:00' })
 
@@ -108,30 +112,41 @@ test('plans an employee by clicking a day', async ({ page, api }) => {
 })
 
 test('shows the expected balance of a budget', async ({ page, api }) => {
-  api.respond('GET /budgets', {
-    data: [{ id: '3', type: 'budgets', attributes: { title: 'Platform support', renewalFrequency: 'monthly', initialMinutes: 4800, isArchived: false }, relationships: { customer: { data: { id: '7', type: 'customers' } } } }],
-    included: [],
-    meta
+  const budget = (id, title, renewalFrequency, initialMinutes) => ({
+    id, type: 'budgets', attributes: { title, renewalFrequency, initialMinutes, budgetTypeId: 'support', isArchived: false }, relationships: { customer: { data: { id: '7', type: 'customers' } } }
   })
+  api.respond('GET /budget-types', { data: [{ id: 'support', type: 'budgetTypes', attributes: { unusedHoursExpire: false, renewalFrequencies: ['monthly', 'yearly'] } }] })
+  api.respond('GET /budgets', { data: [budget('3', 'Platform support', 'monthly', 4800), budget('4', 'Advice', 'yearly', 6000)], included: [], meta })
   api.respond('GET /budget-planning-months', {
-    data: [[1, -720, 4680, 0, null], [2, -600, 4560, 0, null], [3, -360, 1080, 3600, '2027-03-26']]
-      .map(([month, startBalanceMinutes, bookedMinutes, plannedMinutes, lastPlannedDate]) => ({
-        id: '3-2027-' + month,
-        type: 'budgetPlanningMonths',
-        attributes: { budgetId: '3', year: 2027, month, startBalanceMinutes, initialMinutes: 4800, bookedMinutes, plannedMinutes, lastPlannedDate }
+    data: [['3', 1, 0, null], ['3', 2, 0, null], ['3', 3, 3600, '2027-03-26'], ['4', 2, 0, null], ['4', 3, 600, '2027-03-25'], ['4', 4, 480, '2027-04-02']]
+      .map(([budgetId, month, plannedMinutes, lastPlannedDate]) => ({
+        id: budgetId + '-2027-' + month, type: 'budgetPlanningMonths', attributes: { budgetId, year: 2027, month, plannedMinutes, lastPlannedDate }
       }))
   })
+  api.respond('GET /budgets/3/periods', {
+    data: [
+      ['2026-12-31T23:00:00Z', '2027-01-31T22:59:59Z', 4800, 4680, -600],
+      ['2027-01-31T23:00:00Z', '2027-02-28T22:59:59Z', 4800, 4560, -360],
+      ['2027-02-28T23:00:00Z', '2027-03-31T21:59:59Z', 4800, 1080, 3360]
+    ].map(period)
+  })
+  api.respond('GET /budgets/4/periods', { data: [['2027-01-31T23:00:00Z', '2028-01-31T22:59:59Z', 6000, 1800, 4200]].map(period) })
 
   await page.goto('/planning/')
   await page.getByRole('tab', { name: 'Budgets' }).click()
 
-  const budget = page.getByTestId('budget')
-  await expect(budget).toContainText('12 over')
-  await expect(budget).toContainText('4h over')
-  await expect(budget).toContainText('planned until 26 Mar')
+  const monthly = page.getByTestId('budget').filter({ hasText: 'Platform support' })
+  await expect(monthly).toContainText('12 over')
+  await expect(monthly).toContainText('4h over')
+  await expect(monthly).toContainText('planned until 26 Mar')
 
-  await budget.getByRole('button').click()
+  await monthly.getByRole('button').click()
   await expect(page.getByTestId('budget-detail').last()).toContainText('12 over10 over6 over4 over')
+
+  const yearly = page.getByTestId('budget').filter({ hasText: 'Advice' })
+  await expect(yearly.getByTestId('booked-period')).toHaveText('30booked since 1 Feb 2027+ 10 planned in Mar')
+  await expect(yearly).toContainText('52h left')
+  expect(api.callsTo('GET /budgets/4/periods')[0].query).toBe('?until=2027-12-31')
 })
 
 test('adds a standard week to a user when the employment hours change', async ({ page, api }) => {
