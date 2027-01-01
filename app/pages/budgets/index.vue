@@ -71,9 +71,9 @@
                 <template v-if="props.column.field === 'initialMinutes'">
                   <span>{{ timeFormat(props.row.initialMinutes) }}</span>
                 </template>
-                <template v-else-if="props.column.field === 'lastPeriod.remainingMinutes'">
+                <template v-else-if="props.column.field === 'lastPeriod.balanceMinutes'">
                   <span v-if="props.row.lastPeriod" :class="props.row.class">
-                    {{ timeFormat(props.row.lastPeriod.remainingMinutes) }}
+                    {{ timeFormat(props.row.lastPeriod.balanceMinutes) }}
                   </span>
                 </template>
                 <div v-else-if="props.column.field === 'concatenatedTitle'" class="truncate budget-title" :class="{'archived':props.row.isArchived}">
@@ -176,11 +176,11 @@ const rows = computed(() => {
     if (budget.initialMinutes === 0) {
       budget.class = 'text-gray-400'
     } else if (budget.lastPeriod) {
-      if (budget.lastPeriod.remainingMinutes < 0) {
+      if (budget.lastPeriod.balanceMinutes < 0) {
         budget.class = 'text-warning'
       } else if (moment(budget.endedAt).isBefore(moment())) {
         budget.class = 'text-gray-400'
-      } else if (budget.lastPeriod.remainingMinutes / budget.initialMinutes < 0.2) {
+      } else if (budget.lastPeriod.balanceMinutes / budget.initialMinutes < 0.2) {
         budget.class = 'text-alert'
       }
     }
@@ -243,7 +243,7 @@ const columns = computed(() => {
     { label: 'supervisor', field: 'supervisorString', type: 'text' },
     { label: 'expirationDate', field: 'endedAtString', type: 'date', dateInputFormat: 'yyyy-MM-dd', dateOutputFormat: 'dd-MM-yyyy' },
     { label: 'budget', field: 'initialMinutes', type: 'number' },
-    { label: 'time', field: 'lastPeriod.remainingMinutes', tdClass: 'text-right', type: 'number' }
+    { label: 'time', field: 'lastPeriod.balanceMinutes', tdClass: 'text-right', type: 'number' }
   ]
 })
 

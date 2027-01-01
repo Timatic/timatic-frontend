@@ -109,6 +109,17 @@
                     {{ $t(budget.renewalFrequency || 'once') }}
                   </div>
                 </div>
+                <div
+                  v-if="budget.renewalFrequency && !budgetType.unusedHoursExpire && currentPeriod"
+                  class="flex justify-start items-center text-page-title"
+                >
+                  <div class="w-1/2 font-medium">
+                    {{ $t('balanceToDate') }}
+                  </div>
+                  <div class="w-1/2" :class="{ 'text-warning': currentPeriod.balanceMinutes < 0 }">
+                    {{ timeFormat(currentPeriod.balanceMinutes) }}
+                  </div>
+                </div>
                 <div class="flex justify-start items-center text-page-title">
                   <div class="w-1/2 font-medium">
                     {{ $t('accountManager') }}
@@ -363,6 +374,7 @@ const accountManager = computed(() => usersStore.collection.firstWhere('id', cus
 const supervisor = computed(() => usersStore.collection.firstWhere('id', budget.value.supervisorUserId || null) || {})
 const allowedUsers = computed(() => usersStore.collection.whereIn('id', budget.value.allowedUsers?.map(user => user.id) || []).all())
 const canEditBudget = computed(() => usersStore.canEditBudget && !budget.value.isArchived)
+const currentPeriod = computed(() => periods.value.last(period => period.startDate.isBefore(moment())))
 const periodIsOpen = computed(() => activePeriod.value.endDate > moment().subtract(1, 'month') && !budget.value.isArchived)
 const periodExportLink = computed(() => 'budgets/' + budget.value.id + '/entries-export')
 
@@ -422,7 +434,7 @@ watch(showCloseBudgetMessage, (newValue) => {
 })
 
 watch(budget, (newValue) => {
-  if (!newValue) return
+  if (!newValue.id) return
   loadPeriods()
 })
 

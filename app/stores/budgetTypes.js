@@ -8,8 +8,8 @@ export const useBudgetTypesStore = defineStore('budgetTypes', () => {
 
   const collection = computed(() => budgetTypes.value)
 
-  async function fetch () {
-    if (budgetTypes.value.count()) {
+  async function fetch ({ force = false } = {}) {
+    if (!force && budgetTypes.value.count()) {
       return
     }
 

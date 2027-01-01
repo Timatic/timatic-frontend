@@ -4,7 +4,8 @@ import { useExtensions } from '~/utils/extensions'
 
 const MENU = [
   { path: '/admin/users/', label: 'admin.users.title', permission: 'users.update' },
-  { path: '/admin/roles/', label: 'admin.roles.title', permission: 'roles.update' }
+  { path: '/admin/roles/', label: 'admin.roles.title', permission: 'roles.update' },
+  { path: '/admin/budget-types/', label: 'admin.budgetTypes.title', permission: 'budget-types.update' }
 ]
 
 export function useAdminMenu () {
