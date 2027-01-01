@@ -46,7 +46,7 @@
                 </component>
               </td>
               <td class="px-2 py-3 text-sm">
-                <span v-if="budget.carriedMinutes !== null" :class="balanceColor(budget.carriedMinutes)">{{ balanceLabel(budget.carriedMinutes) }}</span>
+                <span v-if="budget.startBalanceMinutes" :class="balanceColor(budget.startBalanceMinutes)">{{ balanceLabel(budget.startBalanceMinutes) }}</span>
               </td>
               <td v-for="(month, index) in budget.months" :key="index" class="px-2 py-3" :class="monthClass(index + 1)">
                 <template v-if="month">
@@ -66,7 +66,7 @@
               <tr v-for="line in detailLines(budget)" :key="budget.id + line.label" class="bg-background text-sm text-table-title" data-test="budget-detail">
                 <td class="py-1.5 pl-12 text-left text-label">{{ $t('planning.' + line.label) }}</td>
                 <td class="px-2">
-                  <span v-if="line.label === 'runningBalance' && budget.carriedMinutes !== null" :class="balanceColor(budget.carriedMinutes)">{{ balanceLabel(budget.carriedMinutes) }}</span>
+                  <span v-if="line.label === 'runningBalance' && budget.startBalanceMinutes" :class="balanceColor(budget.startBalanceMinutes)">{{ balanceLabel(budget.startBalanceMinutes) }}</span>
                 </td>
                 <td v-for="(minutes, index) in line.months" :key="index" class="px-2" :class="monthClass(index + 1)">
                   <template v-if="minutes !== null">
@@ -122,12 +122,17 @@ const monthGroups = computed(() => [
 const budgets = computed(() => planningStore.budgetPlannings
   .map((planning) => {
     const customer = customersStore.getById(planning.customerId)
+    const months = planning.months.map(createMonth)
+    const balanceMonth = findBalanceMonth(months, planning.plannedUntil)
     return {
       ...planning,
       isMonthly: planning.renewalFrequency === 'monthly',
       customerName: customer?.name ?? '',
       color: '#' + (customer?.color ?? '818c8e'),
-      months: Array.from({ length: 12 }, (_, index) => createMonth(planning.months.find(({ month }) => month === index + 1)))
+      startBalanceMinutes: months[0].month === 1 ? months[0].startBalanceMinutes : 0,
+      balanceMinutes: balanceMonth.endBalanceMinutes,
+      balanceDate: moment({ year: props.year, month: balanceMonth.month - 1 }).endOf('month'),
+      months: Array.from({ length: 12 }, (_, index) => months.find(({ month }) => month === index + 1) ?? null)
     }
   })
   .sort((a, b) => a.customerName.localeCompare(b.customerName) || a.title.localeCompare(b.title)))
@@ -138,9 +143,15 @@ watch(() => props.year, async (year) => {
 }, { immediate: true })
 
 function createMonth (month) {
-  if (!month) return null
   const usedMinutes = month.bookedMinutes + month.plannedMinutes
-  return { ...month, usedMinutes, remainingMinutes: month.initialMinutes - usedMinutes }
+  const remainingMinutes = month.initialMinutes - usedMinutes
+  return { ...month, usedMinutes, remainingMinutes, endBalanceMinutes: month.startBalanceMinutes + remainingMinutes }
+}
+
+function findBalanceMonth (months, plannedUntil) {
+  const isCurrentYear = currentMonth.value >= 1 && currentMonth.value <= 12
+  const balanceMonth = plannedUntil ? moment(plannedUntil).month() + 1 : isCurrentYear ? currentMonth.value : 12
+  return months.findLast(({ month }) => month <= balanceMonth) ?? months[0]
 }
 
 function detailLines (budget) {
@@ -158,8 +169,7 @@ function detailLines (budget) {
   ]
 
   if (!budget.unusedHoursExpire) {
-    let balance = budget.carriedMinutes ?? 0
-    lines.push(line('runningBalance', month => (balance += month.remainingMinutes), true))
+    lines.push(line('runningBalance', month => month.endBalanceMinutes, true))
   }
 
   return lines
