@@ -55,7 +55,7 @@ class MockedApi {
         return route.abort()
       }
 
-      this.calls.push({ call, query: decodeURIComponent(url.search), body: request.postDataJSON() })
+      this.calls.push({ call, query: decodeURIComponent(url.search), body: request.postDataJSON(), headers: request.headers() })
 
       const body = typeof response === 'function' ? await response(request) : response
 

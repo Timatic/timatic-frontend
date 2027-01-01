@@ -1,11 +1,11 @@
 <template>
   <div class="container">
-    <canvas id="budgetUsageChart" width="400" height="220" />
+    <canvas ref="canvas" width="400" height="220" />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import Chart from 'chart.js/auto'
 import collect from 'collect.js'
 import 'chartjs-adapter-moment'
@@ -18,13 +18,17 @@ const props = defineProps({
   }
 })
 
+const emit = defineEmits(['loadFailed'])
+
+const canvas = ref(null)
+
 const periodUnit = computed(() => {
   const budgetDurationInWeeks = props.budget.endedAt.diff(props.budget.startedAt, 'week')
   return budgetDurationInWeeks > 20 ? 'month' : 'week'
 })
 
 onMounted(() => {
-  const chart = new Chart(document.getElementById('budgetUsageChart'), {
+  const chart = new Chart(canvas.value, {
     type: 'line',
     data: {
       datasets: [
@@ -80,6 +84,6 @@ onMounted(() => {
       y: point.remainingMinutes / 60
     })).all()
     chart.update()
-  })
+  }).catch(error => emit('loadFailed', error))
 })
 </script>

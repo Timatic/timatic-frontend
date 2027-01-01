@@ -83,5 +83,21 @@ export const useCustomersStore = defineStore('customers', () => {
     customers.value = customers.value.reject(item => item.id === id)
   }
 
-  return { customers, collection, getById, getByExternalId, fetch, save, remove }
+  async function createShareLink (customerId) {
+    const result = await getTimaticApi().$post(`customers/${customerId}/share-link`)
+    setIsShared(customerId, true)
+
+    return result.data.attributes.url
+  }
+
+  async function revokeShareLink (customerId) {
+    await getTimaticApi().$delete(`customers/${customerId}/share-link`)
+    setIsShared(customerId, false)
+  }
+
+  function setIsShared (customerId, isShared) {
+    customers.value = customers.value.map(customer => customer.id === customerId ? { ...customer, isShared } : customer)
+  }
+
+  return { customers, collection, getById, getByExternalId, fetch, save, remove, createShareLink, revokeShareLink }
 })
