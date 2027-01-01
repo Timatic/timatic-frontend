@@ -27,7 +27,11 @@
           class="w-full border border-input-border rounded h-8 px-2 mb-4"
         >
 
-        <fieldset class="mb-4">
+        <p v-if="isLocked" id="financial-settings-locked" class="text-sm text-filter-text mb-4">
+          {{ $t('admin.budgetTypes.financialSettingsLocked') }}
+        </p>
+
+        <fieldset class="mb-4" :disabled="isLocked" :aria-describedby="isLocked ? 'financial-settings-locked' : null">
           <legend class="text-sm leading-5 pb-2">
             {{ $t('admin.budgetTypes.renewalFrequencies') }}
           </legend>
@@ -42,7 +46,7 @@
 
         <div v-if="attributes.renewalFrequencies.length > 0" class="mb-4">
           <label class="flex items-center leading-6">
-            <input v-model="attributes.unusedHoursExpire" type="checkbox" class="mr-2" aria-describedby="unused-hours-help">
+            <input v-model="attributes.unusedHoursExpire" type="checkbox" class="mr-2" :disabled="isLocked" aria-describedby="unused-hours-help">
             {{ $t('admin.budgetTypes.unusedHoursExpire') }}
           </label>
           <p id="unused-hours-help" class="text-sm text-filter-text">
@@ -55,7 +59,7 @@
             {{ $t('admin.budgetTypes.fields') }}
           </legend>
           <label v-for="field in FIELDS" :key="field" class="flex items-center leading-6">
-            <input v-model="attributes[field]" type="checkbox" class="mr-2">
+            <input v-model="attributes[field]" type="checkbox" class="mr-2" :disabled="isLocked && field === 'hasTotalPrice'">
             {{ $t('admin.budgetTypes.' + field) }}
           </label>
         </fieldset>
@@ -94,6 +98,7 @@ const attributes = ref({
   isArchived: props.budgetType.isArchived ?? false
 })
 const error = ref(null)
+const isLocked = props.budgetType.financialSettingsLocked ?? false
 
 async function submit () {
   error.value = null

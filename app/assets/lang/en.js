@@ -243,6 +243,7 @@ export default {
       create: 'New budget type',
       edit: 'Edit {name}',
       saved: 'Budget type saved',
+      financialSettingsLocked: 'Customers have budgets of this type, so the renewal frequencies, the expiry of unused hours and the total price can no longer change. Need other settings? Create a new budget type and archive this one.',
       renewalFrequencies: 'Renewal frequencies',
       renewalFrequenciesHelp: 'Without a frequency, budgets of this type are one-time budgets.',
       unusedHours: 'Unused hours',

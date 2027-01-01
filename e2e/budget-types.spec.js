@@ -19,6 +19,26 @@ test('lets the unused hours of a budget type expire', async ({ page, api }) => {
   expect(api.callsTo('PATCH /budget-types/support')[0].body.data.attributes).toMatchObject({ title: 'Support', unusedHoursExpire: true })
 })
 
+test('only lets the other settings change once customers have budgets of the type', async ({ page, api }) => {
+  const attributes = { title: 'Support', renewalFrequencies: ['monthly'], financialSettingsLocked: true }
+  api.respond('GET /me', currentUser({ permissions: ['budget-types.create', 'budget-types.update'] }))
+  api.respond('GET /budget-types', { data: [budgetType({ id: 'support', attributes })] })
+  api.respond('PATCH /budget-types/support', { data: budgetType({ id: 'support', attributes: { ...attributes, isArchived: true } }) })
+
+  await page.goto('/admin/budget-types/')
+  await page.getByRole('cell', { name: 'Support' }).click()
+
+  await expect(page.getByText('Customers have budgets of this type')).toBeVisible()
+  await expect(page.getByLabel('Monthly')).toBeDisabled()
+  await expect(page.getByLabel('Unused hours expire at the end of a period')).toBeDisabled()
+  await expect(page.getByLabel('A total price')).toBeDisabled()
+  await page.getByLabel('Archived: no new budgets of this type').check()
+  await page.getByRole('button', { name: 'Submit' }).click()
+
+  await expect(page.getByText('Budget type saved')).toBeVisible()
+  expect(api.callsTo('PATCH /budget-types/support')[0].body.data.attributes).toMatchObject({ isArchived: true })
+})
+
 test('creates a budget type whose hours count in the balance', async ({ page, api }) => {
   api.respond('GET /me', currentUser({ permissions: ['budget-types.create', 'budget-types.update'] }))
   api.respond('POST /budget-types', { data: budgetType({ id: 'prepaid_card' }) })

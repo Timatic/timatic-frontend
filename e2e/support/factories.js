@@ -96,6 +96,7 @@ export function budgetType ({ id, attributes = {} }) {
       hasTotalPrice: true,
       ticketIsRequired: false,
       unusedHoursExpire: false,
+      financialSettingsLocked: false,
       ...attributes
     }
   }
