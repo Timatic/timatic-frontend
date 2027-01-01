@@ -6,7 +6,7 @@
           <col width="226">
           <col width="92">
           <col v-for="month in 12" :key="month">
-          <col width="124">
+          <col width="148">
         </colgroup>
         <thead class="text-sm text-label">
           <tr>
@@ -59,7 +59,8 @@
                 <span class="inline-block whitespace-nowrap rounded-full px-3 py-0.5 text-sm font-medium" :class="balancePill(budget.balanceMinutes)">
                   {{ balanceMinutesLabel(budget.balanceMinutes) }}
                 </span>
-                <small class="mt-1 block text-xs text-label">{{ $t('planning.until', { date: moment(budget.balanceDate).format(isInYear(budget.balanceDate) ? 'D MMM' : 'D MMM YYYY') }) }}</small>
+                <small v-if="budget.plannedUntil" class="mt-1 block text-xs text-label">{{ $t('planning.plannedUntil', { date: moment(budget.plannedUntil).format(isInYear(budget.plannedUntil) ? 'D MMM' : 'D MMM YYYY') }) }}</small>
+                <small v-else-if="currentMonth <= 12" class="mt-1 block text-xs text-label">{{ $t('planning.nothingPlanned') }}</small>
               </td>
             </tr>
             <template v-if="opened.has(budget.id)">

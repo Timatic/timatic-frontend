@@ -288,7 +288,7 @@ export default {
       over: 'Over contract hours',
       off: 'Not a working day'
     },
-    dragHint: 'Click a day to plan · drag to move · drag the edge to extend · hold {key} to copy',
+    dragHint: 'Click a day to plan · drag to move · drag the edge to extend · hold Shift to copy',
     moveTo: 'Move to {period}',
     copyTo: 'Copy to {period}',
     planLabel: '{hours}h a day, {period}',
@@ -311,7 +311,8 @@ export default {
     planned: 'Planned',
     fromYear: 'From {year}',
     balance: 'Balance',
-    until: 'until {date}',
+    plannedUntil: 'planned until {date}',
+    nothingPlanned: 'nothing planned',
     monthly: '{hours}h a month',
     yearly: '{hours}h a year',
     oneTime: 'One-time, {hours}h',

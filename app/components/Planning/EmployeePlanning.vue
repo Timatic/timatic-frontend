@@ -121,7 +121,7 @@
       <span v-for="status in ['full', 'free', 'over', 'off']" :key="status" class="flex items-center gap-2">
         <i class="legend" :class="status" />{{ $t('planning.legend.' + status) }}
       </span>
-      <span v-if="canEdit" class="ml-auto">{{ $t('planning.dragHint', { key: copyKey }) }}</span>
+      <span v-if="canEdit" class="ml-auto">{{ $t('planning.dragHint') }}</span>
     </div>
     <p v-if="isLoaded && employees.length > 0 && usersWithoutContractHours.length > 0" class="mt-2 text-sm text-label">
       {{ $t('planning.withoutContractHours', { names: usersWithoutContractHours.join(', ') }) }}
@@ -160,7 +160,6 @@ const customersStore = useCustomersStore()
 const usersStore = useUsersStore()
 
 const today = moment().format(DATE_FORMAT)
-const copyKey = /Mac/.test(window.navigator.platform) ? '⌥' : 'Alt'
 
 const opened = ref(new Set())
 const isLoaded = ref(false)
@@ -376,7 +375,7 @@ function onDrag (event) {
     ...drag.value,
     x: event.clientX,
     y: event.clientY,
-    isCopy: mode === 'move' && event.altKey,
+    isCopy: mode === 'move' && event.shiftKey,
     hasMoved: hasMoved || moved !== 0,
     preview: mode === 'resize' ? resizePlan(plan, moved) : moved === 0 ? plan : movePlan(plan, moved, planningStore.contractMinutesOn)
   }
@@ -386,7 +385,7 @@ function onKey (event) {
   if (event.key === 'Escape') {
     hasJustDragged = true
     cancelDrag()
-  } else if (event.key === 'Alt' && drag.value.mode === 'move') {
+  } else if (event.key === 'Shift' && drag.value.mode === 'move') {
     event.preventDefault()
     drag.value = { ...drag.value, isCopy: event.type === 'keydown' }
   }

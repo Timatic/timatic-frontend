@@ -31,10 +31,10 @@ async function drag (page, locator, date, { copy = false } = {}) {
 
   await page.mouse.move(block.x + block.width / 2, block.y + 10)
   await page.mouse.down()
-  if (copy) await page.keyboard.down('Alt')
+  if (copy) await page.keyboard.down('Shift')
   await page.mouse.move(target.x + target.width / 2, block.y + 12, { steps: 5 })
   await page.mouse.up()
-  if (copy) await page.keyboard.up('Alt')
+  if (copy) await page.keyboard.up('Shift')
 }
 
 test('hides the planning while the feature is off', async ({ page, api }) => {
@@ -121,7 +121,7 @@ test('shows the expected balance of a budget', async ({ page, api }) => {
         unusedHoursExpire: false,
         carriedMinutes: -720,
         balanceMinutes: -240,
-        balanceDate: '2027-03-31',
+        plannedUntil: '2027-03-26',
         months: [[1, 4680, 0], [2, 4560, 0], [3, 1080, 3600]]
           .map(([month, bookedMinutes, plannedMinutes]) => ({ month, contractMinutes: 4800, bookedMinutes, plannedMinutes }))
       }
@@ -134,6 +134,7 @@ test('shows the expected balance of a budget', async ({ page, api }) => {
   const budget = page.getByTestId('budget')
   await expect(budget).toContainText('12 over')
   await expect(budget).toContainText('4h over')
+  await expect(budget).toContainText('planned until 26 Mar')
 
   await budget.getByRole('button').click()
   await expect(page.getByTestId('budget-detail').last()).toContainText('12 over10 over6 over4 over')
