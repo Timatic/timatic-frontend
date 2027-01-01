@@ -235,6 +235,28 @@ export default {
       confirmDelete: 'Delete the role {name}?',
       deleteDisabled: 'A role can only be deleted when no user has it',
       saved: 'Role saved'
+    },
+    budgetTypes: {
+      title: 'Budget types',
+      name: 'Title',
+      defaultTitle: 'Default title of a new budget',
+      create: 'New budget type',
+      edit: 'Edit {name}',
+      saved: 'Budget type saved',
+      renewalFrequencies: 'Renewal frequencies',
+      renewalFrequenciesHelp: 'Without a frequency, budgets of this type are one-time budgets.',
+      unusedHours: 'Unused hours',
+      unusedHoursExpire: 'Unused hours expire at the end of a period',
+      unusedHoursExpireHelp: 'Otherwise hours left or over move on to the next period. A change also applies to past periods, so earlier reports change too.',
+      expire: 'Expire',
+      carryOver: 'Carry over',
+      fields: 'A budget of this type has',
+      hasTotalPrice: 'A total price',
+      hasContractId: 'A sales reference',
+      hasSupervisor: 'A supervisor',
+      hasChangeTicket: 'A change number',
+      ticketIsRequired: 'A ticket on every entry',
+      isArchived: 'Archived: no new budgets of this type'
     }
   },
   hoursExport: 'Hours export',

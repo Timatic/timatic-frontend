@@ -143,5 +143,13 @@
     "can": "roles.update",
     "title": "Roles",
     "text": "Open a role to decide which permissions it has. Everyone with that role gets them."
+  },
+  {
+    "id": "admin-budget-types",
+    "page": "admin-budget-types",
+    "target": "page-title",
+    "can": "budget-types.update",
+    "title": "Budget types",
+    "text": "A budget type decides what a budget needs, how often it renews, and whether unused hours expire or move on to the next period."
   }
 ]
