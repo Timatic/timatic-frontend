@@ -75,7 +75,7 @@
               <template v-for="block in lane.blocks" :key="block.key">
                 <div
                   v-if="block.line"
-                  class="self-center h-0.5"
+                  class="mx-0.5 h-0.5 self-center"
                   :style="{ gridColumn: block.gridColumn, backgroundColor: lane.color }"
                 />
                 <button

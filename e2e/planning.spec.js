@@ -9,7 +9,7 @@ const PLAN = {
 }
 
 test.beforeEach(async ({ page, api }) => {
-  await page.clock.setFixedTime('2027-03-09T10:00:00+01:00')
+  await page.clock.install({ time: '2027-03-09T10:00:00+01:00' })
 
   api.respond('GET /me', currentUser({ permissions: ['plans.read', 'plans.update'] }))
   api.respond('GET /settings', settings(true))
@@ -111,4 +111,26 @@ test('shows the expected balance of a budget', async ({ page, api }) => {
 
   await budget.getByRole('button').click()
   await expect(page.getByTestId('budget-detail').last()).toContainText('12 over10 over6 over4 over')
+})
+
+test('adds a standard week to a user when the contract changes', async ({ page, api }) => {
+  api.respond('GET /me', currentUser({ permissions: ['users.update'] }))
+  api.respond('GET /users', {
+    data: [{ id: '1', type: 'users', attributes: { givenName: 'Robin', familyName: 'Tester', email: 'robin@example.com' }, relationships: { team: { data: null }, roles: { data: [] } } }],
+    included: []
+  })
+  api.respond('PATCH /users/1', { data: {} })
+  api.respond('PATCH /contract-hours/1', { data: {} })
+  api.respond('POST /contract-hours', { data: { id: '2' } })
+
+  await page.goto('/admin/users/')
+  await expect(page.getByRole('link', { name: 'Users' })).toBeVisible()
+  await page.getByText('robin@example.com').click()
+  await expect(page.getByTestId('standard-week')).toHaveCount(1)
+  await page.getByRole('button', { name: /Add a standard week/ }).click()
+  await page.getByTestId('standard-week').first().getByLabel('Wed').fill('4')
+  await page.getByRole('button', { name: 'Submit' }).click()
+
+  await expect.poll(() => api.callsTo('POST /contract-hours').at(-1)?.body.data.attributes)
+    .toEqual({ userId: '1', effectiveFrom: '2027-03-09', minutesPerWeekday: [480, 480, 240, 480, 240, 0, 0] })
 })

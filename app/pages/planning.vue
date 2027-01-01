@@ -8,13 +8,13 @@
           <h1 class="w-56 text-2xl font-bold leading-8">{{ $t('planning.title') }}</h1>
 
           <div class="flex gap-2 unselectable">
-            <button type="button" class="period-button w-12" :aria-label="$t('planning.previous')" @click="step(-1)">
+            <button type="button" class="period-button flex w-12 items-center" :aria-label="$t('planning.previous')" @click="step(-1)">
               <ArrowLeft class="m-auto" />
             </button>
             <div class="period-button flex items-center justify-center" :class="view === 'employees' ? 'w-52' : 'w-28'" data-test="period">
               {{ periodLabel }}
             </div>
-            <button type="button" class="period-button w-12" :aria-label="$t('planning.next')" @click="step(1)">
+            <button type="button" class="period-button flex w-12 items-center" :aria-label="$t('planning.next')" @click="step(1)">
               <ArrowRight class="m-auto" />
             </button>
           </div>
