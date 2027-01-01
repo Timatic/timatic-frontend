@@ -223,11 +223,11 @@ export default {
       team: 'Team',
       edit: 'Edit {name}',
       saved: 'User saved',
-      contractHours: 'Contract hours per weekday',
-      contractHoursHelp: 'Add a week when the contract changes, so earlier weeks keep their hours.',
+      employmentHours: 'Employment hours per weekday',
+      employmentHoursHelp: 'Add a week when the hours change, so earlier weeks keep theirs.',
       effectiveFrom: 'From',
-      addContractHours: 'Add a standard week',
-      deleteContractHours: 'Delete the week from {date}'
+      addEmploymentHours: 'Add a standard week',
+      deleteEmploymentHours: 'Delete the week from {date}'
     },
     roles: {
       title: 'Roles',
@@ -285,7 +285,7 @@ export default {
     legend: {
       full: 'Fully planned',
       free: 'Hours free',
-      over: 'Over contract hours',
+      over: 'Over employment hours',
       off: 'Not a working day'
     },
     dragHint: 'Click a day to plan · drag to move · drag the edge to extend · hold Shift to copy',
@@ -293,8 +293,8 @@ export default {
     copyTo: 'Copy to {period}',
     planLabel: '{hours}h a day, {period}',
     noPlans: 'Nothing planned in these weeks',
-    noEmployees: 'No employee has contract hours yet. Set them per user under Admin, Users.',
-    withoutContractHours: 'Not shown, because they have no contract hours: {names}',
+    noEmployees: 'No employee has employment hours yet. Set them per user under Admin, Users.',
+    withoutEmploymentHours: 'Not shown, because they have no employment hours: {names}',
     noBudget: 'No budget',
     noBudgetForEmployee: 'This customer has no active budget for this employee',
     noWorkingDays: 'The employee does not work on these days',
@@ -316,7 +316,7 @@ export default {
     monthly: '{hours}h a month',
     yearly: '{hours}h a year',
     oneTime: 'One-time, {hours}h',
-    contract: 'Contract',
+    budgetHours: 'Budget',
     difference: 'Difference',
     runningBalance: 'Running balance',
     overAmount: '{hours} over',
@@ -326,7 +326,7 @@ export default {
     leftBalance: '{hours}h left',
     evenBalance: 'On budget',
     noBudgets: 'No budgets in {year}',
-    budgetsHint: 'Hours per month. The second line compares them with the contract hours of that month.'
+    budgetsHint: 'Hours per month. The second line compares them with the hours of the budget for that month.'
   },
   hoursExport: 'Hours export',
   fromMonth: 'From month',

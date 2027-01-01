@@ -150,7 +150,7 @@ const summary = computed(() => {
   const plan = draft.value
   if (!plan.userId || !plan.startsOn || !plan.endsOn || plan.endsOn < plan.startsOn || !(plan.minutesPerDay > 0)) return null
 
-  const days = plannedDays(plan, planningStore.contractMinutesOn)
+  const days = plannedDays(plan, planningStore.employmentMinutesOn)
   const name = user.value.givenName
   if (days.length === 0) {
     return { days: 0, text: t('planning.summaryNone', { name }) }
@@ -187,8 +187,8 @@ watch(startsOn, () => {
 })
 
 onMounted(() => {
-  if (planningStore.contractHours.length === 0) {
-    planningStore.fetchContractHours()
+  if (planningStore.employmentHours.length === 0) {
+    planningStore.fetchEmploymentHours()
   }
 })
 

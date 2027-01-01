@@ -16,8 +16,8 @@ test.beforeEach(async ({ page, api }) => {
   api.respond('GET /users', {
     data: [{ id: '1', type: 'users', attributes: { givenName: 'Robin', familyName: 'Tester' }, relationships: { team: { data: null } } }]
   })
-  api.respond('GET /contract-hours', {
-    data: [{ id: '1', type: 'contractHours', attributes: { userId: '1', effectiveFrom: '2026-01-01', minutesPerWeekday: [480, 480, 0, 480, 240, 0, 0] } }],
+  api.respond('GET /employment-hours', {
+    data: [{ id: '1', type: 'employmentHours', attributes: { userId: '1', effectiveFrom: '2026-01-01', minutesPerWeekday: [480, 480, 0, 480, 240, 0, 0] } }],
     meta
   })
   api.respond('GET /plans', { data: [{ id: '5', type: 'plans', attributes: PLAN }], meta })
@@ -124,7 +124,7 @@ test('shows the expected balance of a budget', async ({ page, api }) => {
         balanceDate: '2027-03-31',
         plannedUntil: '2027-03-26',
         months: [[1, 4680, 0], [2, 4560, 0], [3, 1080, 3600]]
-          .map(([month, bookedMinutes, plannedMinutes]) => ({ month, contractMinutes: 4800, bookedMinutes, plannedMinutes }))
+          .map(([month, bookedMinutes, plannedMinutes]) => ({ month, initialMinutes: 4800, bookedMinutes, plannedMinutes }))
       }
     }]
   })
@@ -141,15 +141,15 @@ test('shows the expected balance of a budget', async ({ page, api }) => {
   await expect(page.getByTestId('budget-detail').last()).toContainText('12 over10 over6 over4 over')
 })
 
-test('adds a standard week to a user when the contract changes', async ({ page, api }) => {
+test('adds a standard week to a user when the employment hours change', async ({ page, api }) => {
   api.respond('GET /me', currentUser({ permissions: ['users.update'] }))
   api.respond('GET /users', {
     data: [{ id: '1', type: 'users', attributes: { givenName: 'Robin', familyName: 'Tester', email: 'robin@example.com' }, relationships: { team: { data: null }, roles: { data: [] } } }],
     included: []
   })
   api.respond('PATCH /users/1', { data: {} })
-  api.respond('PATCH /contract-hours/1', { data: {} })
-  api.respond('POST /contract-hours', { data: { id: '2' } })
+  api.respond('PATCH /employment-hours/1', { data: {} })
+  api.respond('POST /employment-hours', { data: { id: '2' } })
 
   await page.goto('/admin/users/')
   await expect(page.getByRole('link', { name: 'Users' })).toBeVisible()
@@ -159,6 +159,6 @@ test('adds a standard week to a user when the contract changes', async ({ page, 
   await page.getByTestId('standard-week').first().getByLabel('Wed').fill('4')
   await page.getByRole('button', { name: 'Submit' }).click()
 
-  await expect.poll(() => api.callsTo('POST /contract-hours').at(-1)?.body.data.attributes)
+  await expect.poll(() => api.callsTo('POST /employment-hours').at(-1)?.body.data.attributes)
     .toEqual({ userId: '1', effectiveFrom: '2027-03-09', minutesPerWeekday: [480, 480, 240, 480, 240, 0, 0] })
 })

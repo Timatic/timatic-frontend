@@ -16,17 +16,17 @@ export function hours (minutes) {
   return Math.round(minutes / 6) / 10
 }
 
-export function plannedDays (plan, contractMinutesOn) {
+export function plannedDays (plan, employmentMinutesOn) {
   return Array.from({ length: daysBetween(plan.startsOn, plan.endsOn) + 1 }, (_, index) => addDays(plan.startsOn, index))
-    .map(date => ({ date, minutes: Math.min(plan.minutesPerDay, contractMinutesOn(plan.userId, date)) }))
+    .map(date => ({ date, minutes: Math.min(plan.minutesPerDay, employmentMinutesOn(plan.userId, date)) }))
     .filter(day => day.minutes > 0)
 }
 
 /**
  * Moves a plan while it keeps its number of working days, so a move over a weekend costs no hours.
  */
-export function movePlan (plan, days, contractMinutesOn) {
-  let workingDaysLeft = plannedDays(plan, contractMinutesOn).length
+export function movePlan (plan, days, employmentMinutesOn) {
+  let workingDaysLeft = plannedDays(plan, employmentMinutesOn).length
   let startsOn = null
   let date = addDays(plan.startsOn, days)
 
@@ -34,7 +34,7 @@ export function movePlan (plan, days, contractMinutesOn) {
     if (searched > MAX_DAYS_TO_SEARCH + daysBetween(plan.startsOn, plan.endsOn)) {
       return plan
     }
-    if (contractMinutesOn(plan.userId, date) > 0) {
+    if (employmentMinutesOn(plan.userId, date) > 0) {
       startsOn ??= date
       workingDaysLeft--
     }

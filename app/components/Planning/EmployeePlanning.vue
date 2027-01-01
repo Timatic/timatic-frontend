@@ -123,8 +123,8 @@
       </span>
       <span v-if="canEdit" class="ml-auto">{{ $t('planning.dragHint') }}</span>
     </div>
-    <p v-if="isLoaded && employees.length > 0 && usersWithoutContractHours.length > 0" class="mt-2 text-sm text-label">
-      {{ $t('planning.withoutContractHours', { names: usersWithoutContractHours.join(', ') }) }}
+    <p v-if="isLoaded && employees.length > 0 && usersWithoutEmploymentHours.length > 0" class="mt-2 text-sm text-label">
+      {{ $t('planning.withoutEmploymentHours', { names: usersWithoutEmploymentHours.join(', ') }) }}
     </p>
 
     <div v-if="drag?.hasMoved" class="drag-tooltip" :style="{ left: drag.x + 14 + 'px', top: drag.y + 18 + 'px' }">
@@ -181,8 +181,8 @@ const employees = computed(() => usersStore.collection.all()
   .filter(employee => employee.lanes.length > 0 || employee.days.some(day => day.status !== 'off'))
   .sort((a, b) => a.fullName.localeCompare(b.fullName)))
 
-const usersWithoutContractHours = computed(() => {
-  const usersWithHours = new Set(planningStore.contractHours.map(week => week.userId))
+const usersWithoutEmploymentHours = computed(() => {
+  const usersWithHours = new Set(planningStore.employmentHours.map(week => week.userId))
   return usersStore.collection.all().filter(user => !usersWithHours.has(user.id)).map(user => user.fullName).sort()
 })
 
@@ -197,7 +197,7 @@ const weekdaysWorked = computed(() => new Set(employees.value.flatMap(employee =
 watch(() => props.start, fetchPlans)
 
 onMounted(async () => {
-  await Promise.all([planningStore.fetchContractHours(), fetchPlans()])
+  await Promise.all([planningStore.fetchEmploymentHours(), fetchPlans()])
   isLoaded.value = true
 })
 
@@ -214,7 +214,7 @@ function isNarrow (index) {
 function createEmployee (user) {
   const plans = visiblePlans.value
     .filter(plan => plan.userId === user.id && plan.startsOn <= days.value[27] && plan.endsOn >= days.value[0])
-    .map(plan => ({ ...plan, days: plannedDays(plan, planningStore.contractMinutesOn) }))
+    .map(plan => ({ ...plan, days: plannedDays(plan, planningStore.employmentMinutesOn) }))
 
   const plannedMinutes = {}
   for (const { date, minutes } of plans.flatMap(plan => plan.days)) {
@@ -222,9 +222,9 @@ function createEmployee (user) {
   }
 
   const employeeDays = days.value.map((date) => {
-    const contractMinutes = planningStore.contractMinutesOn(user.id, date)
-    const freeMinutes = contractMinutes - (plannedMinutes[date] ?? 0)
-    const status = contractMinutes === 0 ? 'off' : freeMinutes > 0 ? 'free' : freeMinutes < 0 ? 'over' : 'full'
+    const employmentMinutes = planningStore.employmentMinutesOn(user.id, date)
+    const freeMinutes = employmentMinutes - (plannedMinutes[date] ?? 0)
+    const status = employmentMinutes === 0 ? 'off' : freeMinutes > 0 ? 'free' : freeMinutes < 0 ? 'over' : 'full'
     return { date, freeMinutes, status }
   })
 
@@ -233,7 +233,7 @@ function createEmployee (user) {
   return {
     id: user.id,
     fullName: user.fullName,
-    hoursPerWeek: hours([0, 1, 2, 3, 4, 5, 6].reduce((total, day) => total + planningStore.contractMinutesOn(user.id, addDays(weekStart, day)), 0)),
+    hoursPerWeek: hours([0, 1, 2, 3, 4, 5, 6].reduce((total, day) => total + planningStore.employmentMinutesOn(user.id, addDays(weekStart, day)), 0)),
     days: employeeDays,
     lanes: createLanes(plans)
   }
@@ -337,7 +337,7 @@ function addPlan (employee, day, { customerId, budgetId } = {}) {
     budgetId,
     startsOn: day.date,
     endsOn: day.date,
-    minutesPerDay: day.freeMinutes > 0 ? day.freeMinutes : planningStore.contractMinutesOn(employee.id, day.date)
+    minutesPerDay: day.freeMinutes > 0 ? day.freeMinutes : planningStore.employmentMinutesOn(employee.id, day.date)
   })
 }
 
@@ -377,7 +377,7 @@ function onDrag (event) {
     y: event.clientY,
     isCopy: mode === 'move' && event.shiftKey,
     hasMoved: hasMoved || moved !== 0,
-    preview: mode === 'resize' ? resizePlan(plan, moved) : moved === 0 ? plan : movePlan(plan, moved, planningStore.contractMinutesOn)
+    preview: mode === 'resize' ? resizePlan(plan, moved) : moved === 0 ? plan : movePlan(plan, moved, planningStore.employmentMinutesOn)
   }
 }
 
@@ -399,7 +399,7 @@ async function endDrag () {
   const isUnchanged = preview.startsOn === plan.startsOn && preview.endsOn === plan.endsOn
   if (!hasMoved || isUnchanged) return
 
-  if (plannedDays(preview, planningStore.contractMinutesOn).length === 0) {
+  if (plannedDays(preview, planningStore.employmentMinutesOn).length === 0) {
     toast.error(t('planning.noWorkingDays'))
     return
   }

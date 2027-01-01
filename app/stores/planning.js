@@ -18,24 +18,24 @@ async function fetchAllPages (url, params = {}) {
 
 export const usePlanningStore = defineStore('planning', () => {
   const plans = ref([])
-  const contractHours = ref([])
+  const employmentHours = ref([])
   const budgetPlannings = ref([])
 
-  const contractHoursByUser = computed(() => {
+  const employmentHoursByUser = computed(() => {
     const byUser = {}
-    for (const week of [...contractHours.value].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))) {
+    for (const week of [...employmentHours.value].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))) {
       (byUser[week.userId] ??= []).push(week)
     }
     return byUser
   })
 
-  function contractMinutesOn (userId, date) {
-    const week = contractHoursByUser.value[userId]?.find(({ effectiveFrom }) => effectiveFrom <= date)
+  function employmentMinutesOn (userId, date) {
+    const week = employmentHoursByUser.value[userId]?.find(({ effectiveFrom }) => effectiveFrom <= date)
     return week?.minutesPerWeekday[(new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7] ?? 0
   }
 
-  async function fetchContractHours () {
-    contractHours.value = await fetchAllPages('contract-hours')
+  async function fetchEmploymentHours () {
+    employmentHours.value = await fetchAllPages('employment-hours')
   }
 
   let latestPlansRequest = 0
@@ -83,10 +83,10 @@ export const usePlanningStore = defineStore('planning', () => {
 
   return {
     plans,
-    contractHours,
+    employmentHours,
     budgetPlannings,
-    contractMinutesOn,
-    fetchContractHours,
+    employmentMinutesOn,
+    fetchEmploymentHours,
     fetchPlans,
     fetchBudgetPlannings,
     savePlan,

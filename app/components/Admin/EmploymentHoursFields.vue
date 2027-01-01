@@ -1,7 +1,7 @@
 <template>
   <fieldset>
-    <legend class="text-sm leading-5">{{ $t('admin.users.contractHours') }}</legend>
-    <p class="pb-2 text-xs text-label">{{ $t('admin.users.contractHoursHelp') }}</p>
+    <legend class="text-sm leading-5">{{ $t('admin.users.employmentHours') }}</legend>
+    <p class="pb-2 text-xs text-label">{{ $t('admin.users.employmentHoursHelp') }}</p>
     <div v-if="weeks.length" class="week text-xs text-label">
       <span>{{ $t('admin.users.effectiveFrom') }}</span>
       <span v-for="weekday in 7" :key="weekday" class="text-center">{{ weekdayLabel(weekday) }}</span>
@@ -28,11 +28,11 @@
         :aria-label="weekdayLabel(weekday)"
         class="field text-right"
       >
-      <button type="button" :aria-label="$t('admin.users.deleteContractHours', { date: moment(week.effectiveFrom).format('DD-MM-YYYY') })" @click="remove(index)">
+      <button type="button" :aria-label="$t('admin.users.deleteEmploymentHours', { date: moment(week.effectiveFrom).format('DD-MM-YYYY') })" @click="remove(index)">
         <TrashIcon />
       </button>
     </div>
-    <button type="button" class="text-action-button" @click="add">+ {{ $t('admin.users.addContractHours') }}</button>
+    <button type="button" class="text-action-button" @click="add">+ {{ $t('admin.users.addEmploymentHours') }}</button>
   </fieldset>
 </template>
 
@@ -52,7 +52,7 @@ const weeks = ref([])
 const removedIds = ref([])
 
 onMounted(async () => {
-  const response = await getTimaticApi().$get('contract-hours', { params: { filter: { userId: props.userId } } })
+  const response = await getTimaticApi().$get('employment-hours', { params: { filter: { userId: props.userId } } })
   weeks.value = response.data.map(({ id, attributes }) => ({
     id,
     effectiveFrom: attributes.effectiveFrom,
@@ -80,14 +80,14 @@ function remove (index) {
 
 async function save () {
   while (removedIds.value.length) {
-    await getTimaticApi().$delete('contract-hours/' + removedIds.value[0])
+    await getTimaticApi().$delete('employment-hours/' + removedIds.value[0])
     removedIds.value.shift()
   }
 
   for (const week of weeks.value) {
     const body = {
       data: {
-        type: 'contractHours',
+        type: 'employmentHours',
         attributes: {
           userId: props.userId,
           effectiveFrom: week.effectiveFrom,
@@ -96,9 +96,9 @@ async function save () {
       }
     }
     if (week.id) {
-      await getTimaticApi().$patch('contract-hours/' + week.id, body)
+      await getTimaticApi().$patch('employment-hours/' + week.id, body)
     } else {
-      week.id = (await getTimaticApi().$post('contract-hours', body)).data.id
+      week.id = (await getTimaticApi().$post('employment-hours', body)).data.id
     }
   }
 }

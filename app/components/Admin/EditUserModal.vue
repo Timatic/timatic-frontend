@@ -25,7 +25,7 @@
           label="name"
           multiple
         />
-        <ContractHoursFields v-if="settingsStore.settings.hasCapacityPlanning" ref="contractHoursFields" class="mt-4" :user-id="user.id" />
+        <EmploymentHoursFields v-if="settingsStore.settings.hasCapacityPlanning" ref="employmentHoursFields" class="mt-4" :user-id="user.id" />
       </div>
     </template>
   </base-modal>
@@ -46,7 +46,7 @@ const props = defineProps({
 const emit = defineEmits(['closeModal', 'saved'])
 
 const settingsStore = useSettingsStore()
-const contractHoursFields = ref(null)
+const employmentHoursFields = ref(null)
 const teamId = ref(props.user.teamId)
 const selectedRoles = ref([...props.user.roles])
 const error = ref(null)
@@ -63,7 +63,7 @@ async function submit () {
         }
       }
     })
-    await contractHoursFields.value?.save()
+    await employmentHoursFields.value?.save()
     emit('saved', { ...props.user, teamId: teamId.value, roles: selectedRoles.value })
   } catch (e) {
     error.value = e

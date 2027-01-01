@@ -140,7 +140,7 @@ watch(() => props.year, async (year) => {
 function createMonth (month) {
   if (!month) return null
   const usedMinutes = month.bookedMinutes + month.plannedMinutes
-  return { ...month, usedMinutes, remainingMinutes: month.contractMinutes - usedMinutes }
+  return { ...month, usedMinutes, remainingMinutes: month.initialMinutes - usedMinutes }
 }
 
 function detailLines (budget) {
@@ -151,7 +151,7 @@ function detailLines (budget) {
   })
 
   const lines = [
-    line('contract', month => month.contractMinutes),
+    line('budgetHours', month => month.initialMinutes),
     line('booked', (month, number) => number <= currentMonth.value || month.bookedMinutes ? month.bookedMinutes : null),
     line('planned', (month, number) => number >= currentMonth.value ? month.plannedMinutes : null),
     line('difference', month => month.remainingMinutes, true)
