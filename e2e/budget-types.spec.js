@@ -11,7 +11,7 @@ test('lets the unused hours of a budget type expire', async ({ page, api }) => {
   })
 
   await page.goto('/admin/budget-types/')
-  await page.getByRole('cell', { name: 'Carry over' }).click()
+  await page.getByRole('cell', { name: 'Count in the balance' }).click()
   await page.getByLabel('Unused hours expire at the end of a period').check()
   await page.getByRole('button', { name: 'Submit' }).click()
 
@@ -19,7 +19,7 @@ test('lets the unused hours of a budget type expire', async ({ page, api }) => {
   expect(api.callsTo('PATCH /budget-types/support')[0].body.data.attributes).toMatchObject({ title: 'Support', unusedHoursExpire: true })
 })
 
-test('creates a budget type whose hours carry over', async ({ page, api }) => {
+test('creates a budget type whose hours count in the balance', async ({ page, api }) => {
   api.respond('GET /me', currentUser({ permissions: ['budget-types.create', 'budget-types.update'] }))
   api.respond('POST /budget-types', { data: budgetType({ id: 'prepaid_card' }) })
 
@@ -38,7 +38,7 @@ test('creates a budget type whose hours carry over', async ({ page, api }) => {
   })
 })
 
-test('shows the hours a budget carried over and what was spent in the period itself', async ({ page, api }) => {
+test('shows the balance to date of a budget beside the hours of a single period', async ({ page, api }) => {
   await page.clock.setFixedTime(new Date('2026-03-10T12:00:00+01:00'))
   api.respond('GET /budget-types', { data: [budgetType({ id: 'support', attributes: { title: 'Support', renewalFrequencies: ['monthly'] } })] })
   api.respond('GET /budgets/5', {
@@ -52,13 +52,19 @@ test('shows the hours a budget carried over and what was spent in the period its
   })
   api.respond('GET /budgets/5/periods', {
     data: [
-      { id: 'feb', type: 'periods', attributes: { budgetTitle: 'Support contract', startDate: '2026-01-31T23:00:00Z', endDate: '2026-02-28T22:59:59Z', initialMinutes: 600, carriedMinutes: 0, remainingMinutes: 300, spentMinutes: 300, ticketCount: 1, totalPrice: 1000 } },
-      { id: 'mar', type: 'periods', attributes: { budgetTitle: 'Support contract', startDate: '2026-02-28T23:00:00Z', endDate: '2026-03-31T21:59:59Z', initialMinutes: 600, carriedMinutes: 300, remainingMinutes: 780, spentMinutes: 120, ticketCount: 1, totalPrice: 1000 } }
+      { id: 'feb', type: 'periods', attributes: { budgetTitle: 'Support contract', startDate: '2026-01-31T23:00:00Z', endDate: '2026-02-28T22:59:59Z', initialMinutes: 600, remainingMinutes: 300, balanceMinutes: 300, spentMinutes: 300, ticketCount: 1, totalPrice: 1000 } },
+      { id: 'mar', type: 'periods', attributes: { budgetTitle: 'Support contract', startDate: '2026-02-28T23:00:00Z', endDate: '2026-03-31T21:59:59Z', initialMinutes: 600, remainingMinutes: 480, balanceMinutes: 780, spentMinutes: 120, ticketCount: 1, totalPrice: 1000 } }
     ]
   })
 
   await page.goto('/budgets/5/')
 
-  await expect(page.getByText('Carried over').locator('..')).toContainText('5:00')
-  await expect(page.locator('.active-date')).toContainText('2h')
+  const balance = page.getByText('Balance to date').locator('..')
+  await expect(page.locator('.active-date')).toContainText('March 2026')
+  await expect(page.getByText('8:00', { exact: true })).toBeVisible()
+  await expect(balance).toContainText('13:00')
+
+  await page.getByText('February 2026').click()
+  await expect(page.getByText('5:00', { exact: true })).toBeVisible()
+  await expect(balance).toContainText('13:00')
 })

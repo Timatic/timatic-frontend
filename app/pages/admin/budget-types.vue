@@ -57,7 +57,7 @@ const rows = computed(() => budgetTypesStore.collection.map(budgetType => ({
   title: budgetType.title,
   frequencies: budgetType.renewalFrequencies.map(frequency => t(frequency)).join(', ') || t('once'),
   unusedHours: budgetType.hasRenewalFrequency
-    ? t(budgetType.unusedHoursExpire ? 'admin.budgetTypes.expire' : 'admin.budgetTypes.carryOver')
+    ? t(budgetType.unusedHoursExpire ? 'admin.budgetTypes.expire' : 'admin.budgetTypes.keepBalance')
     : '',
   status: t(budgetType.isArchived ? 'archived' : 'active')
 })).all())
