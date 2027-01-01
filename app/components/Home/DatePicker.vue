@@ -28,7 +28,16 @@
         <div class="text-page-title pb-2 text-base text-center absolute day-alignment">
           {{ day.format('DD') }}
         </div>
-        <div v-if="day.hasUnusedSuggestions" class="notification" title="There are unused suggestions on this day" />
+        <div
+          v-if="day.isLocked"
+          class="absolute -top-2 -right-2 w-5 h-5 p-0.5 rounded-full bg-background text-label"
+          role="img"
+          :aria-label="$t('dayIsLocked')"
+          :title="$t('dayIsLocked')"
+        >
+          <LockIcon />
+        </div>
+        <div v-else-if="day.hasUnusedSuggestions" class="notification" title="There are unused suggestions on this day" />
       </div>
     </template>
     <div
@@ -47,6 +56,7 @@ import { ref, computed, watch } from 'vue'
 import moment from 'moment'
 import ArrowLeft from '~/assets/svg/arrow-left-small.svg'
 import ArrowRight from '~/assets/svg/arrow-right-small.svg'
+import LockIcon from '~/assets/svg/lock.svg'
 import { getTimaticApi } from '~/utils/timaticApi'
 import { useUsersStore } from '~/stores/users'
 import { useSuggestionsStore } from '~/stores/suggestions'
@@ -78,6 +88,7 @@ const week = computed(() => {
     if (percentage) {
       day.style = [{ 'background-image': gradient.replace(/\?/g, percentage), 'background-position': '0 0' }]
     }
+    day.isLocked = day.isBefore(moment(usersStore.entryLockDate))
     day.hasUnusedSuggestions = false
     if (day.isSameOrAfter(moment(usersStore.entryLockDate))) {
       day.hasUnusedSuggestions = suggestionsStore.collection.where('date', date).count() > 0

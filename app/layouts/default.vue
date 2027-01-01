@@ -1,6 +1,7 @@
 <template>
   <div>
     <slot />
+    <PageTips v-if="authStore.isAuthenticated" />
   </div>
 </template>
 

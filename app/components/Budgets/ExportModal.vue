@@ -46,17 +46,17 @@
 import { ref, computed, onMounted } from 'vue'
 import moment from 'moment'
 import { useI18n } from 'vue-i18n'
-import { useRuntimeConfig } from '#app'
 import VueSelect from 'vue-select'
 import { useToast } from 'vue-toast-notification'
 import BaseModal from '../BaseModal.vue'
+import { useSettingsStore } from '~/stores/settings'
 import { getTimaticApi } from '~/utils/timaticApi'
 
 const emit = defineEmits(['closeModal'])
 
 const { t } = useI18n()
 const toast = useToast()
-const config = useRuntimeConfig()
+const settingsStore = useSettingsStore()
 
 const parameters = ref({
   exportType: null,
@@ -68,8 +68,7 @@ const exportTypes = ref([])
 const months = computed(() => {
   const result = []
   const date = moment().set('date', 1)
-  const isLockedAfterDays = config.public.isLockedAfterDays
-  const finalDate = moment().subtract(isLockedAfterDays, 'days')
+  const finalDate = moment().subtract(settingsStore.settings.entriesLockedAfterDays, 'days')
 
   for (let i = 0; i < 24; i++) {
     let label = date.format('MMMM YYYY')

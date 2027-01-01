@@ -2,7 +2,7 @@
   <AdminPage>
     <div class="flex justify-between items-center pb-4">
       <div class="text-2xl leading-8 font-bold">
-        {{ $t('admin.roles.title') }}
+        <span data-tip="page-title">{{ $t('admin.roles.title') }}</span>
       </div>
       <button
         v-if="usersStore.can('roles.create')"

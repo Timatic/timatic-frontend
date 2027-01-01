@@ -1,3 +1,13 @@
+export function currentUser ({ permissions = [] } = {}) {
+  return {
+    data: { id: '1', type: 'users', attributes: { givenName: 'Robin', familyName: 'Tester' }, relationships: { team: { data: null } } },
+    included: [
+      { id: 'entries.update_in_past_until', type: 'permissions', attributes: { values: { lockedAt: '2026-11-01' } } },
+      ...permissions.map(id => ({ id, type: 'permissions', attributes: {} }))
+    ]
+  }
+}
+
 export function entrySuggestion ({ id, attributes = {}, activityIds, ticketId = null }) {
   return {
     id,

@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test'
+import { currentUser } from './factories'
 
 const API_ORIGIN = 'https://api.localhost'
 
@@ -9,12 +10,7 @@ const CORS_HEADERS = {
 }
 
 const APP_DATA = {
-  'GET /me': {
-    data: { id: '1', type: 'users', attributes: { givenName: 'Robin', familyName: 'Tester' }, relationships: { team: { data: null } } },
-    included: [
-      { id: 'entries.update_in_past_until', type: 'permissions', attributes: { values: { lockedAt: '2026-11-01' } } }
-    ]
-  },
+  'GET /me': currentUser(),
   'GET /customers': {
     data: [{ id: '7', type: 'customers', attributes: { name: 'Acme', color: '#3366cc' }, relationships: {} }],
     links: { next: null },
@@ -82,7 +78,7 @@ class MockedApi {
 }
 
 export const test = base.extend({
-  api: async ({ page }, use) => {
+  api: [async ({ page }, use) => {
     const api = new MockedApi(page)
     await api.start()
 
@@ -90,7 +86,7 @@ export const test = base.extend({
 
     await page.unrouteAll({ behavior: 'ignoreErrors' })
     expect(api.unmockedCalls, 'the app called the api without a mocked response').toEqual([])
-  }
+  }, { auto: true }]
 })
 
 export { expect }

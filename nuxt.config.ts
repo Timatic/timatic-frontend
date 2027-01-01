@@ -12,6 +12,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      htmlAttrs: { lang: 'en' },
       title: 'Timatic',
       meta: [
         { charset: 'utf-8' },
@@ -67,12 +68,6 @@ export default defineNuxtConfig({
     ],
     server: {
       allowedHosts: ['app.timatic.test']
-    }
-  },
-
-  runtimeConfig: {
-    public: {
-      isLockedAfterDays: 10
     }
   },
 

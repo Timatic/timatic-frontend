@@ -28,20 +28,9 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from '#app'
-import { useUsersStore } from '~/stores/users'
-import { useExtensions } from '~/utils/extensions'
+import { useAdminMenu } from '~/utils/adminMenu'
 
 const route = useRoute()
-const usersStore = useUsersStore()
-const extensions = useExtensions()
-
-const menu = [
-  { path: '/admin/users/', label: 'admin.users.title' },
-  { path: '/admin/roles/', label: 'admin.roles.title', permission: 'roles.update' }
-]
-
-const visibleMenu = computed(() => [...menu, ...extensions.adminMenuItems].filter(item =>
-  (!item.permission || usersStore.can(item.permission)) && (!item.isVisible || item.isVisible())
-))
+const visibleMenu = useAdminMenu()
 const canSeeCurrentSection = computed(() => visibleMenu.value.some(item => (route.path + '/').startsWith(item.path)))
 </script>

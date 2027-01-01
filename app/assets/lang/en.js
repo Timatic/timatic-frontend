@@ -47,6 +47,7 @@ export default {
   timesheets: 'Timesheets',
   listView: 'List',
   calendarView: 'Calendar',
+  dayIsLocked: 'This day is locked, you can no longer add or change entries',
   noEntriesYet: 'No hours registered yet.\nAdd an activity or pick a suggestion.',
   ticket: 'Ticket',
   meeting: 'Meeting',
@@ -264,5 +265,17 @@ export default {
     invalidLink: 'This link is no longer valid.',
     loadFailed: 'The budgets could not be loaded. Please try again later.',
     noBudgets: 'There are no budgets to show.'
+  },
+  tips: {
+    label: 'Tips',
+    show: 'Show tips',
+    progress: '{number} of {total}',
+    previous: 'Previous',
+    next: 'Next',
+    finish: 'Done',
+    minimize: 'Minimize the tips',
+    restore: 'Show the tips again',
+    close: 'Close the tips',
+    showOnPage: 'Show on page'
   }
 }

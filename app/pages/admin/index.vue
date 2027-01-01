@@ -1,7 +1,16 @@
 <template>
-  <div />
+  <AdminPage />
 </template>
 
 <script setup>
-await navigateTo('/admin/users/', { replace: true })
+import { watch } from 'vue'
+import { useAdminMenu } from '~/utils/adminMenu'
+
+const adminMenu = useAdminMenu()
+
+watch(adminMenu, ([firstSection]) => {
+  if (firstSection) {
+    navigateTo(firstSection.path, { replace: true })
+  }
+}, { immediate: true })
 </script>
