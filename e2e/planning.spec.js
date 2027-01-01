@@ -1,0 +1,114 @@
+import { test, expect } from './support/api'
+import { currentUser } from './support/factories'
+
+const settings = hasCapacityPlanning => ({ data: { id: 'settings', type: 'settings', attributes: { hasCapacityPlanning } } })
+const meta = { currentPage: 1, lastPage: 1 }
+
+const PLAN = {
+  userId: '1', customerId: '7', budgetId: null, startsOn: '2027-03-08', endsOn: '2027-03-12', minutesPerDay: 480
+}
+
+test.beforeEach(async ({ page, api }) => {
+  await page.clock.setFixedTime('2027-03-09T10:00:00+01:00')
+
+  api.respond('GET /me', currentUser({ permissions: ['plans.read', 'plans.update'] }))
+  api.respond('GET /settings', settings(true))
+  api.respond('GET /users', {
+    data: [{ id: '1', type: 'users', attributes: { givenName: 'Robin', familyName: 'Tester' }, relationships: { team: { data: null } } }]
+  })
+  api.respond('GET /contract-hours', {
+    data: [{ id: '1', type: 'contractHours', attributes: { userId: '1', effectiveFrom: '2026-01-01', minutesPerWeekday: [480, 480, 0, 480, 240, 0, 0] } }],
+    meta
+  })
+  api.respond('GET /plans', { data: [{ id: '5', type: 'plans', attributes: PLAN }], meta })
+  api.respond('PATCH /plans/5', request => ({ data: { id: '5', type: 'plans', attributes: request.postDataJSON().data.attributes } }))
+  api.respond('POST /plans', request => ({ data: { id: '6', type: 'plans', attributes: request.postDataJSON().data.attributes } }))
+})
+
+async function drag (page, locator, date, { copy = false } = {}) {
+  const block = await locator.boundingBox()
+  const target = await page.locator(`[data-test=lane] [data-date="${date}"]`).first().boundingBox()
+
+  await page.mouse.move(block.x + block.width / 2, block.y + 10)
+  await page.mouse.down()
+  if (copy) await page.keyboard.down('Alt')
+  await page.mouse.move(target.x + target.width / 2, block.y + 12, { steps: 5 })
+  await page.mouse.up()
+  if (copy) await page.keyboard.up('Alt')
+}
+
+test('hides the planning while the feature is off', async ({ page, api }) => {
+  api.respond('GET /settings', settings(false))
+
+  await page.goto('/planning/')
+
+  await expect(page).toHaveURL('/')
+  await expect(page.getByText('Activity', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Planning', { exact: true })).toBeHidden()
+})
+
+test('shows the hours an employee has left on the days they work', async ({ page }) => {
+  await page.goto('/planning/')
+
+  const day = date => page.locator(`[data-test=employee] [data-date="${date}"]`)
+
+  await expect(day('2027-03-08')).toHaveText('✓')
+  await expect(day('2027-03-10')).toHaveClass(/off/)
+  await expect(day('2027-03-12')).toHaveText('✓')
+  await expect(day('2027-03-19')).toContainText('4h')
+})
+
+test('moves a plan over a weekend without losing working days', async ({ page, api }) => {
+  await page.goto('/planning/')
+  await page.getByRole('button', { name: /Robin Tester/ }).click()
+
+  await drag(page, page.getByTestId('plan').first(), '2027-03-11')
+
+  await expect.poll(() => api.callsTo('PATCH /plans/5').at(-1)?.body.data.attributes)
+    .toMatchObject({ startsOn: '2027-03-11', endsOn: '2027-03-16' })
+})
+
+test('copies a plan with the modifier key and extends one by its edge', async ({ page, api }) => {
+  await page.goto('/planning/')
+  await page.getByRole('button', { name: /Robin Tester/ }).click()
+
+  await drag(page, page.getByTestId('plan').first(), '2027-03-22', { copy: true })
+  await expect.poll(() => api.callsTo('POST /plans').at(-1)?.body.data.attributes)
+    .toMatchObject({ startsOn: '2027-03-22', endsOn: '2027-03-26' })
+
+  await drag(page, page.getByTestId('resize').first(), '2027-03-15')
+  await expect.poll(() => api.callsTo('PATCH /plans/5').at(-1)?.body.data.attributes)
+    .toMatchObject({ startsOn: '2027-03-08', endsOn: '2027-03-15' })
+})
+
+test('shows the expected balance of a budget', async ({ page, api }) => {
+  api.respond('GET /budget-plannings', {
+    data: [{
+      id: '3-2027',
+      type: 'budgetPlannings',
+      attributes: {
+        budgetId: '3',
+        customerId: '7',
+        title: 'Platform support',
+        renewalFrequency: 'monthly',
+        initialMinutes: 4800,
+        unusedHoursExpire: false,
+        carriedMinutes: -720,
+        balanceMinutes: -240,
+        balanceDate: '2027-03-31',
+        months: [[1, 4680, 0], [2, 4560, 0], [3, 1080, 3600]]
+          .map(([month, bookedMinutes, plannedMinutes]) => ({ month, contractMinutes: 4800, bookedMinutes, plannedMinutes }))
+      }
+    }]
+  })
+
+  await page.goto('/planning/')
+  await page.getByRole('tab', { name: 'Budgets' }).click()
+
+  const budget = page.getByTestId('budget')
+  await expect(budget).toContainText('12 over')
+  await expect(budget).toContainText('4h over')
+
+  await budget.getByRole('button').click()
+  await expect(page.getByTestId('budget-detail').last()).toContainText('12 over10 over6 over4 over')
+})

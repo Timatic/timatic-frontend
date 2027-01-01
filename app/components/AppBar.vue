@@ -13,6 +13,14 @@
           {{ $t('activity') }}
         </div>
         <div
+          v-if="settingsStore.settings.hasCapacityPlanning && usersStore.can('plans.read')"
+          class="mx-2 cursor-pointer"
+          :class="{ 'active-menu' : currentRoute('/planning/') }"
+          @click="link('/planning/')"
+        >
+          {{ $t('planning.title') }}
+        </div>
+        <div
           class="mx-2 cursor-pointer"
           :class="{ 'active-menu' : (currentRoute('/budgets/') || currentRoute(`/budgets/${route.params.id}/`)) }"
           @click="link('/budgets/')"
@@ -108,6 +116,7 @@ import { useAdminMenu } from '~/utils/adminMenu'
 import { initials } from '~/utils/filters'
 import CogIcon from '~/assets/svg/cog.svg'
 import { useAuthStore } from '~/stores/auth'
+import { useSettingsStore } from '~/stores/settings'
 import { useTipsStore } from '~/stores/tips'
 import { useUsersStore } from '~/stores/users'
 
@@ -115,6 +124,7 @@ const router = useRouter()
 const route = useRoute()
 const getRouteBaseName = useRouteBaseName()
 const authStore = useAuthStore()
+const settingsStore = useSettingsStore()
 const tipsStore = useTipsStore()
 const usersStore = useUsersStore()
 const extensions = useExtensions()

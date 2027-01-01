@@ -25,6 +25,7 @@
           label="name"
           multiple
         />
+        <ContractHoursFields v-if="settingsStore.settings.hasCapacityPlanning" ref="contractHoursFields" class="mt-4" :user-id="user.id" />
       </div>
     </template>
   </base-modal>
@@ -34,6 +35,7 @@
 import { ref } from 'vue'
 import VueSelect from 'vue-select'
 import { getTimaticApi } from '~/utils/timaticApi'
+import { useSettingsStore } from '~/stores/settings'
 
 const props = defineProps({
   user: { type: Object, required: true },
@@ -43,6 +45,8 @@ const props = defineProps({
 
 const emit = defineEmits(['closeModal', 'saved'])
 
+const settingsStore = useSettingsStore()
+const contractHoursFields = ref(null)
 const teamId = ref(props.user.teamId)
 const selectedRoles = ref([...props.user.roles])
 const error = ref(null)
@@ -59,6 +63,7 @@ async function submit () {
         }
       }
     })
+    await contractHoursFields.value?.save()
     emit('saved', { ...props.user, teamId: teamId.value, roles: selectedRoles.value })
   } catch (e) {
     error.value = e
