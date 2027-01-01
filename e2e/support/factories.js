@@ -30,7 +30,7 @@ export function entrySuggestion ({ id, attributes = {}, activityIds, ticketId = 
   }
 }
 
-export function activity ({ id, attributes = {} }) {
+export function activity ({ id, attributes = {}, eventIds = [] }) {
   return {
     id,
     type: 'activities',
@@ -45,7 +45,23 @@ export function activity ({ id, attributes = {} }) {
       isInternal: true,
       ...attributes
     },
-    relationships: { events: { data: [] } }
+    relationships: { events: { data: eventIds.map(eventId => ({ id: eventId, type: 'events' })) } }
+  }
+}
+
+export function event ({ id, attributes = {} }) {
+  return {
+    id,
+    type: 'events',
+    attributes: {
+      sourceId: 'github',
+      eventTypeId: 'commit_created',
+      title: 'Worked on the login page',
+      startedAt: null,
+      endedAt: '2026-12-10T09:30:00+01:00',
+      metaData: null,
+      ...attributes
+    }
   }
 }
 
