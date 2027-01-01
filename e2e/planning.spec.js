@@ -88,11 +88,13 @@ test('plans an employee by clicking a day', async ({ page, api }) => {
     meta
   })
 
-  await page.goto('/planning/')
-  await page.locator('[data-test=employee] [data-date="2027-03-19"]').click()
+  api.respond('GET /plans', { data: [{ id: '5', type: 'plans', attributes: { ...PLAN, minutesPerDay: 360 } }], meta })
 
-  await expect(page.getByLabel('From')).toHaveValue('2027-03-19')
-  await expect(page.getByLabel('Hours a day')).toHaveValue('4')
+  await page.goto('/planning/')
+  await page.locator('[data-test=employee] [data-date="2027-03-11"]').click()
+
+  await expect(page.getByLabel('From')).toHaveValue('2027-03-11')
+  await expect(page.getByLabel('Hours a day')).toHaveValue('2')
   await page.getByRole('button', { name: 'Cancel' }).click()
 
   await page.locator('[data-test=lane] [data-date="2027-03-18"]').click()

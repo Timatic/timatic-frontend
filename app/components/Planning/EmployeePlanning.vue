@@ -338,7 +338,7 @@ function addPlan (employee, day, { customerId, budgetId } = {}) {
     budgetId,
     startsOn: day.date,
     endsOn: day.date,
-    minutesPerDay: day.freeMinutes > 0 ? day.freeMinutes : undefined
+    minutesPerDay: day.freeMinutes > 0 ? day.freeMinutes : planningStore.contractMinutesOn(employee.id, day.date)
   })
 }
 
