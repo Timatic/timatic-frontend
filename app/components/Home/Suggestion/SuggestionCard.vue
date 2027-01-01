@@ -45,12 +45,7 @@
             {{ title }}
           </p>
         </div>
-        <p v-if="repositories.length" class="text-filter-text text-sm leading-5">
-          {{ repositories.slice(0, 2).join(', ') }}
-          <template v-if="repositories.length > 2">
-            {{ $t('moreCount', { count: repositories.length - 2 }) }}
-          </template>
-        </p>
+        <repository-list :events="events" />
         <div v-if="suggestion.customerId !== null" class="flex my-1">
           <div class="rounded-full flex justify-start px-2 py-1 my-1 bar-gradient">
             <ContactIcon />
@@ -113,6 +108,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import RepositoryList from './RepositoryList.vue'
 import StackModal from './StackModal.vue'
 import ContactIcon from '~/assets/svg/contact.svg'
 import LinkIcon from '~/assets/svg/external-link.svg'
@@ -152,7 +148,7 @@ const firstActivity = computed(() => props.suggestion.activities.first())
 const sources = computed(() => props.suggestion.activities.sortBy('startedAt').flatMap(activity => [activity, ...activity.events.all()]).unique('sourceId').all())
 const title = computed(() => firstActivity.value.title || props.suggestion.ticket?.title)
 const customer = computed(() => customersStore.getById(props.suggestion.customerId))
-const repositories = computed(() => props.suggestion.activities.flatMap(activity => activity.repositories).unique().all())
+const events = computed(() => props.suggestion.activities.flatMap(activity => activity.events.all()).all())
 const timeStart = computed(() => firstActivity.value.startedAt.format('HH:mm'))
 const timeEnd = computed(() => firstActivity.value.endedAt.format('HH:mm'))
 const duration = computed(() => durationLabel(props.suggestion.minutesSpent))
