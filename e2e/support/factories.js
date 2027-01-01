@@ -81,3 +81,22 @@ export function ticket ({ id, attributes = {} }) {
     }
   }
 }
+
+export function budgetType ({ id, attributes = {} }) {
+  return {
+    id,
+    type: 'budgetTypes',
+    attributes: {
+      title: 'Project',
+      isArchived: false,
+      renewalFrequencies: [],
+      hasChangeTicket: false,
+      hasSupervisor: false,
+      hasContractId: false,
+      hasTotalPrice: true,
+      ticketIsRequired: false,
+      unusedHoursExpire: false,
+      ...attributes
+    }
+  }
+}

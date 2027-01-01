@@ -146,6 +146,14 @@
                     {{ timeFormat(activePeriod.initialMinutes) }}
                   </div>
                 </div>
+                <div v-if="budget.renewalFrequency && !budgetType.unusedHoursExpire" class="flex justify-start items-center text-page-title">
+                  <div class="w-1/2 font-medium">
+                    {{ $t('carriedOver') }}
+                  </div>
+                  <div class="w-1/2">
+                    {{ timeFormat(activePeriod.carriedMinutes) }}
+                  </div>
+                </div>
                 <div v-if="budgetType.hasTotalPrice" class="flex justify-start items-center text-page-title">
                   <div class="w-1/2 font-medium">
                     {{ $t('hourlyRate') }}
@@ -422,7 +430,7 @@ watch(showCloseBudgetMessage, (newValue) => {
 })
 
 watch(budget, (newValue) => {
-  if (!newValue) return
+  if (!newValue.id) return
   loadPeriods()
 })
 

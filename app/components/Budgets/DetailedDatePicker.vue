@@ -22,7 +22,7 @@
               <div class="border-r">
                 <div class="text-filter-text">{{ $t('spent') }}</div>
                 <div :class="{'text-warning' : period.remainingMinutes < 60 }">
-                  {{ hoursFormat(period.initialMinutes - period.remainingMinutes) }}
+                  {{ hoursFormat(period.spentMinutes) }}
                 </div>
               </div>
               <div>

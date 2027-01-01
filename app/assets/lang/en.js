@@ -86,6 +86,7 @@ export default {
   changeNo: 'Change number',
   hoursAmount: 'Amount of hours',
   initialHours: 'Amount of hours',
+  carriedOver: 'Carried over',
   hourlyRate: 'Hourly rate',
   totalPrice: 'Total price',
   status: 'Status',

@@ -180,7 +180,7 @@ const rows = computed(() => {
         budget.class = 'text-warning'
       } else if (moment(budget.endedAt).isBefore(moment())) {
         budget.class = 'text-gray-400'
-      } else if (budget.lastPeriod.remainingMinutes / budget.initialMinutes < 0.2) {
+      } else if (budget.lastPeriod.remainingMinutes / (budget.initialMinutes + Math.max(0, budget.lastPeriod.carriedMinutes)) < 0.2) {
         budget.class = 'text-alert'
       }
     }
