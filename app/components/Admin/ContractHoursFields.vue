@@ -7,7 +7,15 @@
       <span v-for="weekday in 7" :key="weekday" class="text-center">{{ weekdayLabel(weekday) }}</span>
     </div>
     <div v-for="(week, index) in weeks" :key="week.id ?? 'new-' + index" class="week mb-2" data-test="standard-week">
-      <input v-model="week.effectiveFrom" type="date" required :aria-label="$t('admin.users.effectiveFrom')" class="field">
+      <date-picker
+        v-model:value="week.effectiveFrom"
+        type="date"
+        style="width: 100%"
+        value-type="YYYY-MM-DD"
+        format="DD-MM-YYYY"
+        :clearable="false"
+        :input-attr="{ 'aria-label': $t('admin.users.effectiveFrom') }"
+      />
       <input
         v-for="weekday in 7"
         :key="weekday"
@@ -20,7 +28,7 @@
         :aria-label="weekdayLabel(weekday)"
         class="field text-right"
       >
-      <button type="button" :aria-label="$t('admin.users.deleteContractHours', { date: week.effectiveFrom })" @click="remove(index)">
+      <button type="button" :aria-label="$t('admin.users.deleteContractHours', { date: moment(week.effectiveFrom).format('DD-MM-YYYY') })" @click="remove(index)">
         <TrashIcon />
       </button>
     </div>
@@ -31,6 +39,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import moment from 'moment'
+import DatePicker from 'vue-datepicker-next'
 import TrashIcon from '~/assets/svg/trash.svg'
 import { getTimaticApi } from '~/utils/timaticApi'
 import { DATE_FORMAT } from '~/utils/planning'

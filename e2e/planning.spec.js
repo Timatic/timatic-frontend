@@ -93,15 +93,18 @@ test('plans an employee by clicking a day', async ({ page, api }) => {
   await page.goto('/planning/')
   await page.locator('[data-test=employee] [data-date="2027-03-11"]').click()
 
-  await expect(page.getByLabel('From')).toHaveValue('2027-03-11')
+  await expect(page.getByLabel('From')).toHaveValue('11-03-2027')
   await expect(page.getByLabel('Hours a day')).toHaveValue('2')
   await page.getByRole('button', { name: 'Cancel' }).click()
 
   await page.locator('[data-test=lane] [data-date="2027-03-18"]').click()
+  await page.getByLabel('From').click()
+  await page.locator('.mx-datepicker-popup [title="2027-03-22"]').click()
+  await expect(page.getByLabel('Until and including')).toHaveValue('22-03-2027')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
 
   await expect.poll(() => api.callsTo('POST /plans').at(-1)?.body.data.attributes)
-    .toMatchObject({ userId: '1', customerId: '7', budgetId: null, startsOn: '2027-03-18', endsOn: '2027-03-18', minutesPerDay: 480 })
+    .toMatchObject({ userId: '1', customerId: '7', budgetId: null, startsOn: '2027-03-22', endsOn: '2027-03-22', minutesPerDay: 480 })
 })
 
 test('shows the expected balance of a budget', async ({ page, api }) => {

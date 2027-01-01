@@ -41,13 +41,32 @@
         <div>
           <label for="startsOn" class="text-sm leading-5">{{ $t('planning.from') }} *</label>
           <VeeField v-slot="{ errors }" name="startsOn" rules="required" :model-value="startsOn">
-            <input id="startsOn" v-model="startsOn" type="date" class="field" :class="{ invalid: errors.length > 0 }" @change="keepOrder">
+            <date-picker
+              v-model:value="startsOn"
+              type="date"
+              style="width: 100%"
+              value-type="YYYY-MM-DD"
+              format="DD-MM-YYYY"
+              :clearable="false"
+              :input-attr="{ id: 'startsOn' }"
+              :class="{ invalid: errors.length > 0 }"
+            />
           </VeeField>
         </div>
         <div>
           <label for="endsOn" class="text-sm leading-5">{{ $t('planning.untilAndIncluding') }} *</label>
           <VeeField v-slot="{ errors }" name="endsOn" rules="required" :model-value="endsOn">
-            <input id="endsOn" v-model="endsOn" type="date" :min="startsOn" class="field" :class="{ invalid: errors.length > 0 }">
+            <date-picker
+              v-model:value="endsOn"
+              type="date"
+              style="width: 100%"
+              value-type="YYYY-MM-DD"
+              format="DD-MM-YYYY"
+              :clearable="false"
+              :input-attr="{ id: 'endsOn' }"
+              :disabled-date="isBeforeStart"
+              :class="{ invalid: errors.length > 0 }"
+            />
           </VeeField>
         </div>
         <div>
@@ -76,6 +95,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import moment from 'moment'
 import VueSelect from 'vue-select'
+import DatePicker from 'vue-datepicker-next'
 import { useI18n } from 'vue-i18n'
 import { usePlanningStore } from '~/stores/planning'
 import { useBudgetsStore } from '~/stores/budgets'
@@ -160,6 +180,12 @@ watch(() => user.value?.id, () => {
   }
 })
 
+watch(startsOn, () => {
+  if (endsOn.value < startsOn.value) {
+    endsOn.value = startsOn.value
+  }
+})
+
 onMounted(() => {
   if (planningStore.contractHours.length === 0) {
     planningStore.fetchContractHours()
@@ -170,10 +196,8 @@ function firstDateOn (weekday) {
   return addDays(startsOn.value, (weekday - moment(startsOn.value).isoWeekday() + 7) % 7)
 }
 
-function keepOrder () {
-  if (endsOn.value < startsOn.value) {
-    endsOn.value = startsOn.value
-  }
+function isBeforeStart (date) {
+  return moment(date).isBefore(startsOn.value, 'day')
 }
 
 async function submit () {
