@@ -94,11 +94,12 @@
                   :class="{ 'is-copy': block.isCopy, 'cursor-grab': canEdit, 'cursor-default': !canEdit }"
                   :style="{ gridColumn: block.gridColumn, '--plan-color': lane.color }"
                   :aria-label="block.label"
+                  :title="block.plan.description"
                   data-test="plan"
                   @pointerdown="startDrag($event, block.plan, 'move')"
                   @click="openPlan(block.plan)"
                 >
-                  {{ hours(block.minutes) }}h
+                  {{ hours(block.minutes) }}h <span class="font-normal">{{ block.plan.description }}</span>
                   <span
                     v-if="canEdit && block.isLast"
                     class="resize-handle"
@@ -242,20 +243,22 @@ function createEmployee (user) {
 function createLanes (plans) {
   const groups = {}
   for (const plan of plans) {
-    (groups[plan.customerId + '-' + plan.budgetId] ??= []).push(plan)
+    (groups[plan.customerId + '-' + (plan.budgetId ?? plan.description)] ??= []).push(plan)
   }
 
   return Object.entries(groups)
     .map(([key, groupedPlans]) => {
-      const customer = customersStore.getById(groupedPlans[0].customerId)
+      const { customerId, budgetId, description } = groupedPlans[0]
+      const customer = customersStore.getById(customerId)
       return {
         key,
-        customerId: groupedPlans[0].customerId,
-        budgetId: groupedPlans[0].budgetId,
+        customerId,
+        budgetId,
+        description: budgetId ? null : description,
         plans: groupedPlans,
         color: '#' + (customer?.color ?? '818c8e'),
         customerName: customer?.name ?? '',
-        budgetTitle: groupedPlans[0].budgetId ? budgetsStore.getById(groupedPlans[0].budgetId)?.title ?? '' : t('planning.noBudget')
+        budgetTitle: budgetId ? budgetsStore.getById(budgetId)?.title ?? '' : description ?? t('planning.noBudget')
       }
     })
     .sort((a, b) => (a.customerName + a.budgetTitle).localeCompare(b.customerName + b.budgetTitle))
@@ -305,7 +308,7 @@ function createBlocks (plan) {
       gridColumn: `${block.from} / ${block.until}`,
       isLast: endsInView && index === blocks.length - 1,
       isCopy: plan.id === 'copy',
-      label: t('planning.planLabel', { hours: hours(block.minutes), period: formatRange(plan) })
+      label: [t('planning.planLabel', { hours: hours(block.minutes), period: formatRange(plan) }), plan.description].filter(Boolean).join(', ')
     }))
   ]
 }
@@ -329,12 +332,13 @@ function addLabel (day) {
   return props.canEdit && day.status !== 'off' ? t('planning.addOn', { date: moment(day.date).format('D MMM') }) : undefined
 }
 
-function addPlan (employee, day, { customerId, budgetId } = {}) {
+function addPlan (employee, day, { customerId, budgetId, description } = {}) {
   opened.value = new Set(opened.value).add(employee.id)
   emit('edit', {
     userId: employee.id,
     customerId,
     budgetId,
+    description,
     startsOn: day.date,
     endsOn: day.date,
     minutesPerDay: day.freeMinutes > 0 ? day.freeMinutes : planningStore.employmentMinutesOn(employee.id, day.date)

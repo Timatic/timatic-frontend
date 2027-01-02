@@ -75,6 +75,10 @@
             <input id="hoursPerDay" v-model.number="hoursPerDay" type="number" min="0.25" max="24" step="0.25" class="field text-right" :class="{ invalid: errors.length > 0 }">
           </VeeField>
         </div>
+        <div class="col-span-3">
+          <label for="planDescription" class="text-sm leading-5">{{ $t('description') }}</label>
+          <input id="planDescription" v-model.trim="description" type="text" maxlength="255" class="field">
+        </div>
         <div v-if="summary" class="col-span-3 rounded px-4 py-3" :class="summary.days ? 'bg-avatar text-page-title' : 'bg-info-background text-info-text'" data-test="summary">
           {{ summary.text }}
         </div>
@@ -123,6 +127,7 @@ const budget = ref(props.plan.budgetId !== undefined ? budgetsStore.getById(prop
 const startsOn = ref(props.plan.startsOn ?? moment().format(DATE_FORMAT))
 const endsOn = ref(props.plan.endsOn ?? moment().format(DATE_FORMAT))
 const hoursPerDay = ref(props.plan.minutesPerDay ? props.plan.minutesPerDay / 60 : 8)
+const description = ref(props.plan.description ?? '')
 const error = ref(null)
 const isSaving = ref(false)
 
@@ -143,7 +148,8 @@ const draft = computed(() => ({
   budgetId: budget.value?.id ?? null,
   startsOn: startsOn.value,
   endsOn: endsOn.value,
-  minutesPerDay: Math.round(hoursPerDay.value * 60)
+  minutesPerDay: Math.round(hoursPerDay.value * 60),
+  description: description.value || null
 }))
 
 const summary = computed(() => {

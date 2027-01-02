@@ -66,8 +66,8 @@ export const usePlanningStore = defineStore('planning', () => {
     }
   }
 
-  async function savePlan ({ id, userId, customerId, budgetId, startsOn, endsOn, minutesPerDay }) {
-    const body = { data: { type: 'plans', attributes: { userId, customerId, budgetId, startsOn, endsOn, minutesPerDay } } }
+  async function savePlan ({ id, userId, customerId, budgetId, startsOn, endsOn, minutesPerDay, description = null }) {
+    const body = { data: { type: 'plans', attributes: { userId, customerId, budgetId, startsOn, endsOn, minutesPerDay, description } } }
     const before = plans.value
 
     if (id) {
