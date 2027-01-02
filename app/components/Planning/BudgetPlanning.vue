@@ -178,7 +178,7 @@ function createRow (budget, plannedMonths, budgetPeriods) {
   })
 
   const existingMonths = months.filter(Boolean)
-  const lastPlannedMonth = existingMonths.findLast(({ lastPlannedDate }) => lastPlannedDate)
+  const lastPlannedMonth = existingMonths.findLast(({ plannedMinutes }) => plannedMinutes > 0)
   const balanceMonth = lastPlannedMonth ?? existingMonths.findLast(({ month }) => month <= defaultBalanceMonth.value) ?? existingMonths[0]
   const firstPeriod = periodAt(january)
   const customer = customersStore.getById(budget.customerId)
@@ -197,7 +197,7 @@ function createRow (budget, plannedMonths, budgetPeriods) {
       : 0,
     balanceMinutes: balanceMonth.endBalanceMinutes,
     balanceDate: moment({ year: balanceMonth.year, month: balanceMonth.month - 1 }).endOf('month'),
-    plannedUntil: lastPlannedMonth?.lastPlannedDate,
+    isPlanned: Boolean(lastPlannedMonth),
     months,
     cells: isMonthly ? months.map((month, offset) => ({ number: offset + 1, span: 1, month })) : createPeriodCells(months, periodAt)
   }
@@ -255,9 +255,10 @@ function toggle (id) {
   opened.value = next
 }
 
-function untilLabel ({ plannedUntil, balanceDate }) {
-  const date = moment(plannedUntil ?? balanceDate)
-  return t(plannedUntil ? 'planning.plannedUntil' : 'planning.until', { date: date.format(date.year() === props.year ? 'D MMM' : 'D MMM YYYY') })
+function untilLabel ({ isPlanned, balanceDate }) {
+  return isPlanned
+    ? t('planning.plannedUntil', { month: balanceDate.format('MMM') })
+    : t('planning.until', { date: balanceDate.format('D MMM') })
 }
 
 function monthClass (month) {

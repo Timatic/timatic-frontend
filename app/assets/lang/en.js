@@ -313,7 +313,7 @@ export default {
     plannedThisMonth: '+ {hours} planned in {month}',
     fromYear: 'From {year}',
     balance: 'Balance',
-    plannedUntil: 'planned until {date}',
+    plannedUntil: 'planned until {month}',
     until: 'until {date}',
     monthly: '{hours}h a month',
     yearly: '{hours}h a year',
