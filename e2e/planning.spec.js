@@ -118,9 +118,9 @@ test('shows the expected balance of a budget', async ({ page, api }) => {
     id, type: 'budgets', attributes: { title, renewalFrequency, initialMinutes, budgetTypeId: 'support', isArchived: false }, relationships: { customer: { data: { id: '7', type: 'customers' } } }
   })
   api.respond('GET /budget-types', { data: [{ id: 'support', type: 'budgetTypes', attributes: { unusedHoursExpire: false, renewalFrequencies: ['monthly', 'yearly'] } }] })
-  api.respond('GET /budgets', { data: [budget('3', 'Platform support', 'monthly', 4800), budget('4', 'Advice', 'yearly', 6000)], included: [], meta })
+  api.respond('GET /budgets', { data: [budget('3', 'Platform support', 'monthly', 4800), budget('4', 'Advice', 'yearly', 6000), budget('5', 'Nothing planned', 'yearly', 6000)], included: [], meta })
   api.respond('GET /budget-planning-months', {
-    data: [['3', 1, 0], ['3', 2, 0], ['3', 3, 3600], ['4', 2, 0], ['4', 3, 600], ['4', 4, 480]]
+    data: [['3', 3, 3600], ['4', 3, 600], ['4', 4, 480]]
       .map(([budgetId, month, plannedMinutes]) => ({
         id: budgetId + '-2027-' + month, type: 'budgetPlanningMonths', attributes: { budgetId, year: 2027, month, plannedMinutes }
       }))
@@ -136,6 +136,8 @@ test('shows the expected balance of a budget', async ({ page, api }) => {
 
   await page.goto('/planning/')
   await page.getByRole('tab', { name: 'Budgets' }).click()
+
+  await expect(page.getByTestId('budget')).toHaveCount(2)
 
   const monthly = page.getByTestId('budget').filter({ hasText: 'Platform support' })
   await expect(monthly).toContainText('12 over')

@@ -155,6 +155,8 @@ function createRow (budget, plannedMonths, budgetPeriods) {
     const startDate = moment(period.startDate)
     return { ...period, startIndex: monthIndex(startDate.year(), startDate.month() + 1) }
   })
+  const lastDate = moment(budgetPeriods.at(-1).endDate).subtract(1, 'second')
+  const isRunning = index => index >= periods[0].startIndex && index <= monthIndex(lastDate.year(), lastDate.month() + 1)
   const periodAt = index => periods.findLast(({ startIndex }) => startIndex <= index) ?? periods[0]
   const plannedUntil = (until, from = 0) => plannedMonths
     .map(({ year, month, plannedMinutes }) => ({ index: monthIndex(year, month), plannedMinutes }))
@@ -162,19 +164,20 @@ function createRow (budget, plannedMonths, budgetPeriods) {
     .reduce((total, { plannedMinutes }) => total + plannedMinutes, 0)
   const balanceAt = (index) => {
     const period = periodAt(index)
-    return period.balanceMinutes - plannedUntil(index, hasRunningBalance ? 0 : period.startIndex)
+    return period.balanceMinutes - plannedUntil(index, hasRunningBalance || period === periods[0] ? 0 : period.startIndex)
   }
 
   const months = Array.from({ length: 12 }, (_, offset) => {
-    const planned = plannedMonths.find(({ year, month }) => year === props.year && month === offset + 1)
-    if (!planned) return null
-
     const index = january + offset
+    const planned = plannedMonths.find(({ year, month }) => monthIndex(year, month) === index)
+    if (!planned && !isRunning(index)) return null
+
+    const plannedMinutes = planned?.plannedMinutes ?? 0
     const period = isMonthly ? periods.find(({ startIndex }) => startIndex === index) : null
     const initialMinutes = period?.initialMinutes ?? 0
     const bookedMinutes = period?.spentMinutes ?? 0
-    const usedMinutes = bookedMinutes + planned.plannedMinutes
-    return { ...planned, initialMinutes, bookedMinutes, usedMinutes, remainingMinutes: initialMinutes - usedMinutes, endBalanceMinutes: balanceAt(index) }
+    const usedMinutes = bookedMinutes + plannedMinutes
+    return { year: props.year, month: offset + 1, plannedMinutes, initialMinutes, bookedMinutes, usedMinutes, remainingMinutes: initialMinutes - usedMinutes, endBalanceMinutes: balanceAt(index) }
   })
 
   const existingMonths = months.filter(Boolean)

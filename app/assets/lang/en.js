@@ -327,8 +327,8 @@ export default {
     overBalance: '{hours}h over',
     leftBalance: '{hours}h left',
     evenBalance: 'On budget',
-    noBudgets: 'No budgets in {year}',
-    budgetsHint: 'Planned hours per month, from tomorrow. Booked hours are shown per period of the budget; for a monthly budget the second line compares both with its hours for that month.'
+    noBudgets: 'Nothing is planned on a budget in {year}',
+    budgetsHint: 'Budgets with something planned this year, with the planned hours per month from tomorrow. Booked hours are shown per period of the budget; for a monthly budget the second line compares both with its hours for that month.'
   },
   hoursExport: 'Hours export',
   fromMonth: 'From month',
