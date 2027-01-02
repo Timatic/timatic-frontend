@@ -11,6 +11,7 @@ export default defineConfig({
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
+    testIdAttribute: 'data-test',
     locale: 'en-US',
     timezoneId: 'Europe/Amsterdam',
     trace: 'retain-on-failure'

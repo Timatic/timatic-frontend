@@ -16,10 +16,12 @@ export const useBudgetsStore = defineStore('budgets', () => {
   )
   const getById = computed(() => (id) => budgets.value.firstWhere('id', String(id)))
 
+  const fetchedArchivedStates = new Set()
+
   async function fetch (params = {}) {
     const filters = { isArchived: (params && params.loadArchived) ? 1 : 0 }
 
-    if (budgets.value.where('isArchived', '===', !!filters.isArchived).count() > 0) {
+    if (fetchedArchivedStates.has(filters.isArchived)) {
       return
     }
 
@@ -43,6 +45,7 @@ export const useBudgetsStore = defineStore('budgets', () => {
       })
     } while (pageNumber)
 
+    fetchedArchivedStates.add(filters.isArchived)
     loadingBudgets.value = false
   }
 
